@@ -173,3 +173,93 @@ describe("HttpIdentityAdapter biometría", () => {
     ).resolves.toEqual({ status: "NOT_VERIFIED", verdict: "NOT_VERIFIED" });
   });
 });
+
+describe("HttpIdentityAdapter.latestExamination", () => {
+  it("devuelve el último examen del historial con su veredicto", async () => {
+    const fetchMock = vi.fn(async () =>
+      jsonResponse(
+        {
+          items: [
+            examination({ id: "ex-old", verdict: "MATCH" }),
+            examination({
+              id: "ex-new",
+              verdict: "NO_MATCH",
+              standing: "CONCLUDED",
+            }),
+          ],
+        },
+        200,
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      new HttpIdentityAdapter().latestExamination({
+        personId: "per-1",
+        documentRef: "DNI:anverso.jpg",
+      }),
+    ).resolves.toEqual({
+      examinationId: "ex-new",
+      verdict: "MISMATCH",
+      standing: "CONCLUDED",
+    });
+    const [url] = fetchMock.mock.calls[0] as unknown as [string];
+    expect(url).toContain(
+      "/examinations/history?personId=per-1&documentRef=DNI%3Aanverso.jpg",
+    );
+  });
+
+  it("historial vacío es null y 404 también", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => jsonResponse({ items: [] }, 200)),
+    );
+    await expect(
+      new HttpIdentityAdapter().latestExamination({
+        personId: "per-1",
+        documentRef: "DNI:anverso.jpg",
+      }),
+    ).resolves.toEqual(null);
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        jsonResponse({ message: "not found", statusCode: 404 }, 404),
+      ),
+    );
+    await expect(
+      new HttpIdentityAdapter().latestExamination({
+        personId: "per-1",
+        documentRef: "DNI:anverso.jpg",
+      }),
+    ).resolves.toEqual(null);
+  });
+});
+
+describe("HttpIdentityAdapter.requestReexamination", () => {
+  it("POST /examinations/:id/reexaminations y luego examine del nuevo", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse(examination({ id: "ex-2", standing: "OPEN", verdict: null }), 201),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(examination({ id: "ex-2", verdict: "MATCH" }), 200),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      new HttpIdentityAdapter().requestReexamination({
+        examinationId: "ex-1",
+      }),
+    ).resolves.toEqual({ examinationId: "ex-2", verdict: "MATCH" });
+    const [reexamUrl, reexamInit] = fetchMock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(reexamUrl.endsWith("/examinations/ex-1/reexaminations")).toBe(true);
+    expect(reexamInit.method).toBe("POST");
+    const [examineUrl] = fetchMock.mock.calls[1] as unknown as [string];
+    expect(examineUrl.endsWith("/examinations/ex-2/examine")).toBe(true);
+  });
+});

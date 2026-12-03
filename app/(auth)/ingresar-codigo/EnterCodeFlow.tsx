@@ -21,7 +21,9 @@ import {
   NEW_SECRET_SAVED,
   NEW_SECRET_TITLE,
   OTP_FAILED,
+  OTP_RESEND_FAILED,
   OTP_RESENT,
+  OTP_UNAVAILABLE,
 } from "@/lib/ui/copy";
 import { routes } from "@/lib/ui/routes";
 
@@ -81,13 +83,19 @@ export function EnterCodeFlow({
           resending={resending}
           onResend={async () => {
             setResending(true);
-            if (isRecovery) {
-              await requestRecoveryCode(email);
-            } else {
-              await requestVoteCode();
+            setError(null);
+            try {
+              if (isRecovery) {
+                await requestRecoveryCode(email);
+              } else {
+                await requestVoteCode();
+              }
+              setNotice(OTP_RESENT);
+            } catch {
+              setError(OTP_RESEND_FAILED);
+            } finally {
+              setResending(false);
             }
-            setResending(false);
-            setNotice(OTP_RESENT);
           }}
           onVerify={async (code) => {
             setVerifying(true);
@@ -105,7 +113,9 @@ export function EnterCodeFlow({
                 setTimeout(() => router.push(routes.votar()), 600);
               }
             } else {
-              setError(OTP_FAILED);
+              setError(
+                outcome.code === "UNAVAILABLE" ? OTP_UNAVAILABLE : OTP_FAILED,
+              );
             }
           }}
         />

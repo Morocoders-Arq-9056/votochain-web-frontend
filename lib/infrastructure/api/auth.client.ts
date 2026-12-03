@@ -1,8 +1,16 @@
 import type { AuthPort } from "@/lib/domain/auth/ports";
+import { z } from "zod";
+import type {
+  ChangeEmailCommand,
+  ChangeEmailOutcome,
+} from "@/lib/domain/auth/change-email.vo";
 import type {
   LoginCommand,
   LoginOutcome,
 } from "@/lib/domain/auth/login.vo";
+import type {
+  UnlinkOutsideOutcome,
+} from "@/lib/domain/auth/outside-identity.vo";
 import type {
   RegisterCommand,
   RegisterOutcome,
@@ -92,5 +100,68 @@ export class HttpAuthAdapter implements AuthPort {
       method: "POST",
       body: JSON.stringify({ email }),
     }).catch(() => undefined);
+  }
+
+  async outsideIdentities(userId: string): Promise<string[]> {
+    try {
+      const raw = await apiFetch<unknown>(
+        `/users/${encodeURIComponent(userId)}/outside-identities`,
+      );
+      const parsed = z
+        .array(z.object({ provider: z.string().min(1) }))
+        .safeParse(raw);
+      if (!parsed.success) return [];
+      return parsed.data.map((entry) => entry.provider);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return [];
+      throw error;
+    }
+  }
+
+  async unlinkOutside(
+    userId: string,
+    provider: string,
+  ): Promise<UnlinkOutsideOutcome> {
+    try {
+      await apiFetch(
+        `/users/${encodeURIComponent(userId)}/outside-identities/${encodeURIComponent(provider)}`,
+        { method: "DELETE" },
+      );
+      return { ok: true };
+    } catch (error) {
+      if (error instanceof ApiError) {
+        if (
+          error.status === 404 ||
+          (error.status === 409 &&
+            /not held|not linked|no .*proof/i.test(error.backendMessage))
+        ) {
+          return { ok: false, code: "NOT_LINKED" };
+        }
+      }
+      return { ok: false, code: "UNAVAILABLE" };
+    }
+  }
+
+  async changeEmail(command: ChangeEmailCommand): Promise<ChangeEmailOutcome> {
+    try {
+      await apiFetch(`/users/${encodeURIComponent(command.userId)}/email`, {
+        method: "PATCH",
+        body: JSON.stringify({ newEmail: command.email }),
+      });
+      return { ok: true, email: command.email };
+    } catch (error) {
+      if (error instanceof ApiError) {
+        if (
+          error.status === 409 &&
+          /address already held|already registered/i.test(error.backendMessage)
+        ) {
+          return { ok: false, code: "DUPLICATE" };
+        }
+        if (error.status === 400 || error.status === 422) {
+          return { ok: false, code: "INVALID_EMAIL" };
+        }
+      }
+      return { ok: false, code: "UNAVAILABLE" };
+    }
   }
 }

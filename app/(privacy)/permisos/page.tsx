@@ -1,7 +1,13 @@
+import { Suspense } from "react";
+import { PermissionsContent } from "./PermissionsContent";
+import { CONSENT_LOADING } from "@/lib/ui/copy";
+
 export default function PermissionsPage() {
   return (
-    <main className="mx-auto w-full max-w-md px-6 pt-10">
-      <h1 className="font-display text-2xl">Mis permisos</h1>
-    </main>
+    <Suspense
+      fallback={<p className="text-sm text-text-secondary">{CONSENT_LOADING}</p>}
+    >
+      <PermissionsContent />
+    </Suspense>
   );
 }

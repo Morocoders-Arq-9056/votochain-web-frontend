@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { IdentityTemplate } from "@/components/templates/IdentityTemplate";
 import { UsersPanel } from "@/components/organisms/UsersPanel";
 import { identityNav } from "@/components/organisms/identityNav";
-import { membershipPort } from "@/lib/infrastructure/api/composition";
+import { managedUsersPort } from "@/lib/infrastructure/api/composition";
 import { routes } from "@/lib/ui/routes";
 import type { ManagedUser } from "@/lib/domain/membership/managed-user.vo";
 import {
@@ -30,7 +30,7 @@ export function UsersFlow() {
 
   useEffect(() => {
     let active = true;
-    membershipPort()
+    managedUsersPort()
       .list(query, role, standing)
       .then((list) => {
         if (!active) return;

@@ -4,7 +4,7 @@ import { VoteContent } from "./VoteContent";
 export default function VotePage({
   searchParams,
 }: {
-  searchParams: Promise<{ authorization?: string; proposal?: string }>;
+  searchParams: Promise<{ authorization?: string; proposal?: string; validUntil?: string }>;
 }) {
   return (
     <Suspense fallback={null}>

@@ -14,25 +14,41 @@ import {
   REGISTER_INVALID_EMAIL,
   REGISTER_INVALID_PASSWORD,
   REGISTER_LOGIN_LINK,
+  REGISTER_NETWORK_UNREACHABLE,
   REGISTER_TERMS_REQUIRED,
   REGISTER_TITLE,
 } from "@/lib/ui/copy";
 import { routes } from "@/lib/ui/routes";
 import { registerUser } from "./actions";
+import type { RegisterErrorCode } from "@/lib/domain/auth/register.vo";
+
+const REGISTER_ERROR_COPY: Record<RegisterErrorCode, string> = {
+  DUPLICATE: REGISTER_DUPLICATE,
+  TERMS_REQUIRED: REGISTER_TERMS_REQUIRED,
+  INVALID_PASSWORD: REGISTER_INVALID_PASSWORD,
+  INVALID_EMAIL: REGISTER_INVALID_EMAIL,
+  NETWORK_UNREACHABLE: REGISTER_NETWORK_UNREACHABLE,
+  UNAVAILABLE: REGISTER_NETWORK_UNREACHABLE,
+};
 
 export function RegisterFlow() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [created, setCreated] = useState(false);
+  const [createdEmail, setCreatedEmail] = useState<string | null>(null);
 
   return (
     <AuthTemplate minHeightClass="lg:min-h-[417px]" title={REGISTER_TITLE} description={REGISTER_DESCRIPTION}>
-      {created ? (
+      {createdEmail ? (
         <div className="flex flex-col gap-2" role="status">
           <p className="text-base font-semibold text-text-primary">{REGISTER_CREATED_TITLE}</p>
           <p className="text-sm text-text-secondary">{REGISTER_CREATED_DETAIL}</p>
-          <Button type="button" onClick={() => router.push(routes.verificarCorreo())}>
+          <Button
+            type="button"
+            onClick={() =>
+              router.push(routes.verificarCorreo({ email: createdEmail }))
+            }
+          >
             {CONTINUE_LABEL}
           </Button>
         </div>
@@ -48,15 +64,9 @@ export function RegisterFlow() {
             const outcome = await registerUser(input);
             setPending(false);
             if (outcome.ok) {
-              setCreated(true);
-            } else if (outcome.code === "DUPLICATE") {
-              setError(REGISTER_DUPLICATE);
-            } else if (outcome.code === "TERMS_REQUIRED") {
-              setError(REGISTER_TERMS_REQUIRED);
-            } else if (outcome.code === "INVALID_PASSWORD") {
-              setError(REGISTER_INVALID_PASSWORD);
+              setCreatedEmail(input.email);
             } else {
-              setError(REGISTER_INVALID_EMAIL);
+              setError(REGISTER_ERROR_COPY[outcome.code]);
             }
           }}
         />

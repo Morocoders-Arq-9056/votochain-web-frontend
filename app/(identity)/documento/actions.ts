@@ -12,14 +12,19 @@ export async function submitDocument(input: {
   documentType: string;
   consent: boolean;
 }) {
-  return createDocumentService(identityPort()).upload({
+  const upload = {
+    documentType: input.documentType,
+    frontName: "anverso.jpg",
+    backName: "reverso.jpg",
+    selfieName: "rostro.jpg",
+    acceptedPolicyVersion: input.consent ? "v1" : "",
+  };
+  const outcome = await createDocumentService(identityPort()).upload({
     personId: await personId(),
-    upload: {
-      documentType: input.documentType,
-      frontName: "anverso.jpg",
-      backName: "reverso.jpg",
-      selfieName: "rostro.jpg",
-      acceptedPolicyVersion: input.consent ? "v1" : "",
-    },
+    upload,
   });
+  return {
+    ...outcome,
+    documentRef: `${upload.documentType}:${upload.frontName}`,
+  };
 }

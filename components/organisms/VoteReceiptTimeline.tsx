@@ -3,19 +3,28 @@ import { Disclosure } from "@/components/atoms/Disclosure";
 import { ExternalLink } from "@/components/atoms/ExternalLink";
 import { StepDot } from "@/components/atoms/StepDot";
 import type { VoterReceipt } from "@/lib/domain/voting/voter-receipt.vo";
-import { RECORD_LABEL } from "@/lib/ui/copy";
+import {
+  RECORD_LABEL,
+  VOTE_JOURNEY_FAILED_CLOSED,
+  VOTE_JOURNEY_FAILED_OPEN,
+  VOTE_JOURNEY_RETRY_AUTH,
+} from "@/lib/ui/copy";
 import { timelineSteps } from "@/lib/ui/timeline";
 
 type VoteReceiptTimelineProps = {
   proposal: string;
   receipt: VoterReceipt;
   explorerUrl?: string;
+  proposalOpen?: boolean;
+  retryHref?: string;
 };
 
 export function VoteReceiptTimeline({
   proposal,
   receipt,
   explorerUrl,
+  proposalOpen = false,
+  retryHref,
 }: VoteReceiptTimelineProps) {
   const confirmed = receipt.status === "CONFIRMED";
   const steps = timelineSteps(receipt);
@@ -52,10 +61,18 @@ export function VoteReceiptTimeline({
               Aún no cuenta
             </span>
             <span className="text-sm text-text-secondary">
-              Su voto firmado se conserva sin cambios. El sistema reintenta
-              automáticamente hasta 3 veces. Si se agota el límite, contacte
-              soporte; no vuelva a votar con la misma autorización.
+              {proposalOpen && retryHref
+                ? VOTE_JOURNEY_FAILED_OPEN
+                : VOTE_JOURNEY_FAILED_CLOSED}
             </span>
+            {proposalOpen && retryHref && (
+              <a
+                href={retryHref}
+                className="text-sm font-semibold text-brand-primary"
+              >
+                {VOTE_JOURNEY_RETRY_AUTH}
+              </a>
+            )}
           </div>
         ) : (
           <div className="flex flex-col gap-1 rounded-md border border-border bg-bg-warning p-4">

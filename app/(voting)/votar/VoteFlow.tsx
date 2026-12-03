@@ -18,13 +18,21 @@ const OPTIONS: VoteOption[] = [
 const NAV_ITEMS = [
   { href: routes.home(), label: "Inicio", icon: "home" as const },
   { href: routes.votar(), label: "Votar", icon: "vote" as const, active: true },
-  { href: routes.recibo("demo"), label: "Mi recibo", icon: "receipt" as const },
+  { href: routes.propuestas(), label: "Propuestas", icon: "receipt" as const },
 ];
 
 export function VoteFlow({
   authorizationId,
+  proposalTitle,
+  frozenRule,
+  voterSummary,
+  validUntil,
 }: {
   authorizationId: string;
+  proposalTitle: string;
+  frozenRule: string;
+  voterSummary: string;
+  validUntil: string;
 }) {
   const router = useRouter();
   const [selectedValue, setSelectedValue] = useState<string | null>(null);
@@ -59,13 +67,13 @@ export function VoteFlow({
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-bg px-4 py-6 md:max-w-3xl lg:max-w-5xl">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 md:max-w-2xl lg:max-w-3xl">
-        <VoteForm
-          proposalTitle="Mantenimiento de áreas comunes"
-          frozenRule="Regla aplicada: 50%+1 sobre activos al abrir 12/02/2026"
-          voterSummary="María Quispe · DNI 4821xxxx · Dpto 302"
-          authorizationCode={authorizationId}
-          validUntil="10:05 PET (UTC−5)"
-          options={OPTIONS}
+      <VoteForm
+        proposalTitle={proposalTitle}
+        frozenRule={frozenRule}
+        voterSummary={voterSummary}
+        authorizationCode={authorizationId}
+        validUntil={validUntil}
+        options={OPTIONS}
           selectedValue={selectedValue}
           onSelect={setSelectedValue}
           onRequestSignature={() => setModalOpen(true)}
@@ -88,13 +96,13 @@ export function VoteFlow({
 
       <SignModal
         open={modalOpen}
-        proposalTitle="Mantenimiento de áreas comunes"
+        proposalTitle={proposalTitle}
         optionLabel={
           selectedOption
             ? `${selectedOption.label}${selectedOption.description ? ` · ${selectedOption.description}` : ""}`
             : ""
         }
-        voterSummary="María Quispe · DNI 4821xxxx · Dpto 302"
+        voterSummary={voterSummary}
         onSign={handleSign}
         onCancel={() => setModalOpen(false)}
         signing={isPending}

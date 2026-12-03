@@ -20,3 +20,30 @@ export async function changePassword(newSecret: string) {
   }
   return outcome;
 }
+
+/**
+ * Pruebas externas vinculadas (`GET /users/:id/outside-identities`, UC7).
+ * Sin sesión o ante fallo de red devuelve lista vacía (sin vincular).
+ */
+export async function getOutsideIdentities(): Promise<string[]> {
+  const jar = await cookies();
+  const userId = jar.get("session")?.value;
+  if (!userId) return [];
+  try {
+    return await authPort().outsideIdentities(userId);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Desvincula la prueba externa (`DELETE …/outside-identities/:provider`, UC8).
+ */
+export async function unlinkOutsideIdentity(provider: string) {
+  const jar = await cookies();
+  const userId = jar.get("session")?.value;
+  if (!userId) {
+    return { ok: false as const, code: "UNAVAILABLE" as const };
+  }
+  return authPort().unlinkOutside(userId, provider);
+}

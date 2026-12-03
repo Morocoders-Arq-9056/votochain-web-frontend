@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const PROTECTED = [
-  /^\/(votar|propuestas|recibo|padron|permisos|documento|autorizacion|cuenta|usuarios|biometria|prueba-de-vida|mi-verificacion|verificar-correo|ingresar-codigo|solicitar-codigo|cierre)/,
+  /^\/(votar|propuestas|recibo|padron|permisos|documento|autorizacion|cuenta|cambiar-correo|usuarios|biometria|prueba-de-vida|mi-verificacion|cierre)/,
 ];
 
 export function proxy(request: NextRequest) {
@@ -18,19 +18,18 @@ export const config = {
     "/votar",
     "/autorizacion",
     "/padron",
+    "/padron/:path*",
     "/documento",
     "/documento/:path*",
     "/permisos",
     "/propuestas/:path*",
     "/recibo/:path*",
     "/cuenta",
+    "/cambiar-correo",
     "/usuarios",
     "/biometria",
     "/prueba-de-vida",
     "/mi-verificacion",
-    "/verificar-correo",
-    "/ingresar-codigo",
-    "/solicitar-codigo",
     "/cierre/:path*",
   ],
 };

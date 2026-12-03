@@ -4,9 +4,12 @@ export const RegisterSchema = z.object({
   email: z.string().email(),
   password: z
     .string()
-    .min(12)
-    .max(128)
-    .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/),
+    .min(10)
+    .max(16)
+    .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/)
+    .refine((v) => !/^\s|\s$/.test(v), {
+      message: "secret must not start/end with space",
+    }),
   acceptedPolicyVersion: z.string().min(1),
 });
 
@@ -17,6 +20,7 @@ export const RegisterErrorSchema = z.enum([
   "INVALID_PASSWORD",
   "DUPLICATE",
   "TERMS_REQUIRED",
+  "NETWORK_UNREACHABLE",
   "UNAVAILABLE",
 ]);
 

@@ -1,7 +1,17 @@
-export default function ProposalPage() {
+import { Suspense } from "react";
+import { ProposalDetailContent } from "./ProposalDetailContent";
+import { PROPOSALS_LOADING } from "@/lib/ui/copy";
+
+export default function ProposalPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 pt-10">
-      <h1 className="font-display text-2xl">Detalle de propuesta</h1>
-    </main>
+    <Suspense
+      fallback={<p className="text-sm text-text-secondary">{PROPOSALS_LOADING}</p>}
+    >
+      <ProposalDetailContent params={params} />
+    </Suspense>
   );
 }

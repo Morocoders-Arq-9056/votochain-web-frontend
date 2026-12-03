@@ -1,4 +1,10 @@
-import type { OtpPort, OtpRequest, OtpVerify } from "@/lib/domain/otp/ports";
+import type {
+  OtpIdentity,
+  OtpPort,
+  OtpRequest,
+  OtpVerify,
+  ActivationState,
+} from "@/lib/domain/otp/ports";
 import type {
   OtpChallenge,
   OtpPurpose,
@@ -69,27 +75,37 @@ function latestConfirmed(history: ChallengeResource[]): ChallengeResource | unde
     .sort((a, b) => +new Date(b.requestedAt) - +new Date(a.requestedAt))[0];
 }
 
+/**
+ * Último OPEN con ventana vigente. El backend vence a los 5 minutos de
+ * forma perezosa: un OPEN expirado ya no sirve (respondería 410) y no debe
+ * bloquear la emisión de un código nuevo en el redirect post-login.
+ */
+function latestUsableOpen(
+  history: ChallengeResource[],
+  now: number = Date.now(),
+): ChallengeResource | undefined {
+  return history
+    .filter((c) => c.standing === "OPEN" && new Date(c.expiresAt).getTime() > now)
+    .sort((a, b) => +new Date(b.requestedAt) - +new Date(a.requestedAt))[0];
+}
+
 export class HttpOtpAdapter implements OtpPort {
   async request(input: OtpRequest): Promise<OtpChallenge> {
-    try {
-      const purpose = PURPOSE_MAP[input.purpose];
-      const dto =
-        "personId" in input && input.personId
-          ? await apiFetch<ChallengeResource>(`/challenges`, {
-              method: "POST",
-              body: JSON.stringify({ personId: input.personId, purpose }),
-            })
-          : await apiFetch<ChallengeResource>(`/challenges/by-email`, {
-              method: "POST",
-              body: JSON.stringify({
-                email: (input as { email: string }).email,
-                purpose,
-              }),
-            });
-      return toOtpChallenge(input.purpose, dto);
-    } catch {
-      return { purpose: input.purpose, expiresInSeconds: 300, attemptsLeft: 5 };
-    }
+    const purpose = PURPOSE_MAP[input.purpose];
+    const dto =
+      "personId" in input && input.personId
+        ? await apiFetch<ChallengeResource>(`/challenges`, {
+            method: "POST",
+            body: JSON.stringify({ personId: input.personId, purpose }),
+          })
+        : await apiFetch<ChallengeResource>(`/challenges/by-email`, {
+            method: "POST",
+            body: JSON.stringify({
+              email: (input as { email: string }).email,
+              purpose,
+            }),
+          });
+    return toOtpChallenge(input.purpose, dto);
   }
 
   async verify(input: OtpVerify): Promise<OtpVerifyOutcome> {
@@ -137,6 +153,27 @@ export class HttpOtpAdapter implements OtpPort {
       return { ok: true };
     } catch {
       return { ok: false };
+    }
+  }
+
+  async activationState(input: OtpIdentity): Promise<ActivationState> {
+    const purpose = PURPOSE_MAP.email;
+    const query =
+      "personId" in input && input.personId
+        ? `/challenges?personId=${encodeURIComponent(input.personId)}&purpose=${encodeURIComponent(purpose)}`
+        : `/challenges?email=${encodeURIComponent((input as { email: string }).email)}&purpose=${encodeURIComponent(purpose)}`;
+    try {
+      const history = await apiFetch<ChallengeResource[]>(query);
+      if (latestConfirmed(history)) return { state: "VERIFIED" };
+      return {
+        state: "PENDING",
+        hasOpenChallenge: latestUsableOpen(history) != null,
+      };
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        return { state: "UNKNOWN" };
+      }
+      throw error;
     }
   }
 }

@@ -25,9 +25,12 @@ export function RequestCodeFlow() {
         pending={pending}
         onRequest={async () => {
           setPending(true);
-          await requestRecoveryCode();
-          setPending(false);
-          setSent(true);
+          try {
+            await requestRecoveryCode();
+            setSent(true);
+          } finally {
+            setPending(false);
+          }
         }}
         onContinue={() => router.push(routes.ingresarCodigo({ purpose: "recovery" }))}
       />

@@ -26,10 +26,12 @@ type RegisterFormProps = {
 function passwordHint(value: string): string | undefined {
   if (!value) return undefined;
   if (
-    value.length >= 12 &&
+    value.length >= 10 &&
+    value.length <= 16 &&
     /[a-z]/.test(value) &&
     /[A-Z]/.test(value) &&
-    /\d/.test(value)
+    /\d/.test(value) &&
+    !/^\s|\s$/.test(value)
   )
     return undefined;
   return REGISTER_INVALID_PASSWORD;

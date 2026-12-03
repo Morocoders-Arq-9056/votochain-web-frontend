@@ -10,7 +10,7 @@ import { routes } from "@/lib/ui/routes";
 const NAV_ITEMS = [
   { href: routes.home(), label: "Inicio", icon: "home" as const },
   { href: routes.votar(), label: "Votar", icon: "vote" as const, active: true },
-  { href: routes.recibo("demo"), label: "Mi recibo", icon: "receipt" as const },
+  { href: routes.propuestas(), label: "Propuestas", icon: "receipt" as const },
 ];
 
 export function AuthorizationFlow({
@@ -38,6 +38,10 @@ export function AuthorizationFlow({
                     ? outcome.authorization.code
                     : undefined,
                 proposal: proposalId,
+                validUntil:
+                  outcome.kind === "AUTHORIZED"
+                    ? outcome.authorization.validUntil
+                    : undefined,
               }),
             )
           }

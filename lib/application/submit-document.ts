@@ -24,5 +24,21 @@ export function createDocumentService(port: IdentityPort) {
         documentRef: String(input.documentRef ?? ""),
       });
     },
+    async latest(input: {
+      personId: unknown;
+      documentRef: unknown;
+    }) {
+      return port.latestExamination({
+        personId: String(input.personId ?? ""),
+        documentRef: String(input.documentRef ?? ""),
+      });
+    },
+    async reexamine(input: { examinationId: unknown }) {
+      const examinationId = String(input.examinationId ?? "");
+      if (!examinationId) {
+        throw new Error("examinationId requerido");
+      }
+      return port.requestReexamination({ examinationId });
+    },
   };
 }

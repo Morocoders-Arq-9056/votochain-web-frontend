@@ -30,8 +30,15 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   }
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    const message =
-      typeof data?.message === "string" ? data.message : `HTTP_${res.status}`;
+    const rawMessage =
+      typeof data?.message === "string"
+        ? data.message
+        : Array.isArray(data?.message)
+          ? data.message
+              .filter((m: unknown): m is string => typeof m === "string")
+              .join("; ")
+          : "";
+    const message = rawMessage || `HTTP_${res.status}`;
     throw new ApiError(res.status, message);
   }
   return res.json() as Promise<T>;

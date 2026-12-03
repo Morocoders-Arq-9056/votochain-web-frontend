@@ -17,8 +17,20 @@ export type OtpReset = OtpIdentity & {
   newSecret: string;
 };
 
+export type ActivationState =
+  | { state: "VERIFIED" }
+  | { state: "PENDING"; hasOpenChallenge: boolean }
+  | { state: "UNKNOWN" };
+
 export interface OtpPort {
   request(input: OtpRequest): Promise<OtpChallenge>;
   verify(input: OtpVerify): Promise<OtpVerifyOutcome>;
   resetSecret(input: OtpReset): Promise<{ ok: boolean }>;
+  /**
+   * Estado de activación del correo (propósito `email` → backend
+   * `email-verification`). Lee el historial pre-login de challenges:
+   * `CONFIRMED` = verificado, `OPEN` = pendiente con código vigente,
+   * vacío/expirado = pendiente sin código, `404` = dirección desconocida.
+   */
+  activationState(input: OtpIdentity): Promise<ActivationState>;
 }

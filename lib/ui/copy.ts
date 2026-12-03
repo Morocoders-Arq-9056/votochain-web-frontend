@@ -1,4 +1,5 @@
 import type { VoteCastErrorCode } from "@/lib/domain/voting/vote-cast-error";
+import type { MembershipErrorCode } from "@/lib/domain/membership/membership.vo";
 
 /**
  * Shared UI kernel: all user-facing copy in Spanish (es-PE, treatment of
@@ -27,6 +28,8 @@ export const AUTHORIZATION_EXPIRED_DETAIL =
   "Para votar, solicite una nueva autorización desde el detalle de la propuesta.";
 export const AUTHORIZATION_NO_WALLET =
   "Aún no tiene billetera de firma. Solicite su provisión antes de votar.";
+export const AUTHORIZATION_COMMUNITY_CLOSED =
+  "Su comunidad no admite autorizaciones por ahora. Comuníquese con su administración.";
 
 export const NOT_FOUND_TITLE = "No encontramos ese registro";
 export const NOT_FOUND_DETAIL = "Vuelva al inicio e intente de nuevo.";
@@ -55,6 +58,14 @@ export const VOTE_CAST_DETAILS: Record<VoteCastErrorCode, string> = {
   UNAVAILABLE: UNAVAILABLE_DETAIL,
   UNEXPECTED: UNEXPECTED_DETAIL,
 };
+
+export const VOTE_JOURNEY_FAILED_OPEN =
+  "Su voto firmado se conserva sin cambios. El sistema reintenta automáticamente. Si la propuesta sigue abierta, pida una autorización nueva para votar.";
+export const VOTE_JOURNEY_FAILED_CLOSED =
+  "Su voto firmado se conserva sin cambios. El sistema reintenta automáticamente hasta 3 veces. Si se agota el límite, contacte soporte; no vuelva a votar con la misma autorización.";
+export const VOTE_JOURNEY_RETRY_AUTH = "Pedir autorización nueva";
+export const RECEIPT_AUTO_REFRESH =
+  "Actualizamos el estado automáticamente.";
 
 // ---------------------------------------------------------------------------
 // Acceso, OTP e Identidad (Figma 03, P1-P12). Usted, sobrio, sin tecnicismos.
@@ -91,7 +102,9 @@ export const REGISTER_FOOTNOTE =
   "Al crear su cuenta acepta las condiciones de uso y la política de privacidad.";
 export const REGISTER_INVALID_EMAIL = "Revise su correo, parece incompleto.";
 export const REGISTER_INVALID_PASSWORD =
-  "Su contraseña debe tener 12 caracteres o más y combinar mayúsculas, minúsculas y números.";
+  "Su contraseña debe tener de 10 a 16 caracteres y combinar mayúsculas, minúsculas y números, sin espacios al inicio ni al fin.";
+export const REGISTER_NETWORK_UNREACHABLE =
+  "No hay conexión con el servidor. Verifique que el backend esté en marcha e intente de nuevo.";
 export const REGISTER_DUPLICATE =
   "Ese correo ya tiene una cuenta. Inicie sesión o recupere su acceso.";
 export const REGISTER_TERMS_REQUIRED =
@@ -100,6 +113,17 @@ export const REGISTER_CREATING = "Estamos creando su cuenta…";
 export const REGISTER_CREATED_TITLE = "Cuenta creada";
 export const REGISTER_CREATED_DETAIL =
   "Le enviamos un código de 6 dígitos. Ingréselo para verificar su correo.";
+
+export const CHANGE_EMAIL_TITLE = "Cambiar correo";
+export const CHANGE_EMAIL_DESCRIPTION =
+  "Ingrese su correo nuevo. Le enviaremos un código para verificarlo.";
+export const CHANGE_EMAIL_LABEL = "Correo nuevo";
+export const CHANGE_EMAIL_SUBMIT = "Guardar y verificar";
+export const CHANGE_EMAIL_INVALID = "Revise su correo, parece incompleto.";
+export const CHANGE_EMAIL_DUPLICATE =
+  "Ese correo ya tiene una cuenta. Use otro.";
+export const CHANGE_EMAIL_UNAVAILABLE =
+  "No pudimos actualizar su correo. Intente de nuevo.";
 
 export const LOGIN_TITLE = "Inicio de sesión";
 export const LOGIN_DESCRIPTION = "Acceda a su comunidad con seguridad.";
@@ -115,6 +139,8 @@ export const LOGIN_FOOTNOTE =
   "También puede usar una identidad externa vinculada a su cuenta.";
 export const LOGIN_FAILED =
   "No pudimos validar su acceso. Revise sus datos e intente de nuevo.";
+export const LOGIN_WRONG_PASSWORD =
+  "Su contraseña es incorrecta. Intente de nuevo.";
 export const LOGIN_PASSWORD_REQUIRED = "Ingrese su contraseña.";
 export const LOGIN_LOCKED =
   "Bloqueamos su acceso por intentos reiterados. Intente de nuevo en unos minutos.";
@@ -131,6 +157,21 @@ export const LOGIN_RECOVERY_SENT =
   "Le enviamos instrucciones para recuperar su contraseña.";
 export const LOGIN_RECOVERY_FAILED =
   "No pudimos iniciar la recuperación. Intente de nuevo más tarde.";
+export const LOGIN_UNVERIFIED_HINT =
+  "¿Creó su cuenta y aún no ingresó el código? Verifique su correo para activar su acceso.";
+export const LOGIN_CHECKING_STATUS =
+  "Verificando el estado de su cuenta…";
+export const LOGIN_NO_ACCOUNT =
+  "No encontramos una cuenta con ese correo.";
+export const LOGIN_CREATE_ACCOUNT_CTA = "Crear cuenta";
+export const LOGIN_VERIFY_LINK = "Verificar correo";
+export const OTP_PENDING_LOGIN =
+  "Su cuenta aún no está activa. Ingrese el código de 6 dígitos para verificar su correo. Si su cuenta ya estaba activa, revise su contraseña e ingrésela de nuevo.";
+export const OTP_BACK_TO_LOGIN = "Volver a ingresar";
+export const OTP_REENVIADO_LOGIN =
+  "Su código anterior ya no era válido. Le enviamos uno nuevo: ingréselo para activar su cuenta.";
+export const OTP_EMAIL_CHANGED =
+  "Su correo se actualizó. Ingrese el código que le enviamos al correo nuevo.";
 
 export const OTP_TITLE = "Verifique su correo";
 export const OTP_DESCRIPTION =
@@ -149,11 +190,19 @@ export const OTP_CONFIRMED_TITLE = "Correo verificado";
 export const OTP_CONFIRMED_DETAIL =
   "Su correo quedó verificado. Ya puede continuar.";
 export const OTP_FAILED = "Ese código no coincide. Revise e intente de nuevo.";
+export const OTP_UNAVAILABLE =
+  "No hay conexión con el servidor. Verifique que el backend esté en marcha e intente de nuevo.";
 export const OTP_INVALIDATED =
   "Ese código ya no es válido porque pidió uno nuevo. Use el último.";
 export const OTP_LOCKED =
   "Agotó sus intentos. Pida un código nuevo para continuar.";
 export const OTP_RESENT = "Le enviamos un código nuevo.";
+export const OTP_RESEND_FAILED =
+  "No pudimos enviar un código nuevo. Intente de nuevo.";
+export const OTP_AUTO_SENT_HINT =
+  "El código se envió al crear su cuenta. Si no lo ve, revise spam o pida uno nuevo.";
+export const OTP_VERIFIED_GO_LOGIN =
+  "Su correo quedó verificado. Ingrese con su correo y contraseña.";
 
 export const ACCOUNT_EYEBROW = "Miembro / Cuenta y seguridad";
 export const ACCOUNT_TITLE = "Cuenta y seguridad";
@@ -165,12 +214,19 @@ export const ACCOUNT_EMAIL_LABEL = "Correo electrónico";
 export const ACCOUNT_ROLES_LABEL = "Roles";
 export const ACCOUNT_ROLES_VALUE = "Miembro";
 export const ACCOUNT_EXTERNAL_LABEL = "Identidad externa";
-export const ACCOUNT_EXTERNAL_VALUE = "Google · vinculada";
+export const ACCOUNT_EXTERNAL_LINKED = "Google · vinculada";
+export const ACCOUNT_EXTERNAL_UNLINKED = "Google · no vinculada";
 export const ACCOUNT_ACTIONS_TITLE = "Seguridad";
 export const ACCOUNT_HISTORY_TITLE = "Historial de accesos";
 export const ACCOUNT_CHANGE_PASSWORD = "Cambiar contraseña";
 export const ACCOUNT_CHANGE_EMAIL = "Cambiar correo";
 export const ACCOUNT_GOOGLE_LINK = "Vincular / desvincular Google";
+export const ACCOUNT_GOOGLE_UNLINK = "Desvincular Google";
+export const ACCOUNT_GOOGLE_UNLINKED = "Se desvinculó su identidad externa.";
+export const ACCOUNT_GOOGLE_UNLINK_FAILED =
+  "No pudimos desvincularla. Intente de nuevo.";
+export const ACCOUNT_GOOGLE_LINK_INFO =
+  "La vinculación con Google aún no está disponible en esta versión. Puede ingresar con su correo y contraseña.";
 export const ACCOUNT_SIGN_OUT = "Cerrar sesión";
 export const ACCOUNT_PASSWORD_CHANGED =
   "Su contraseña se actualizó. Las demás sesiones se cerraron.";
@@ -184,8 +240,7 @@ export const ACCOUNT_SUSPENDED_DETAIL =
 export const ACCOUNT_UNVERIFIED_EMAIL =
   "Su correo aún no está verificado. Verifíquelo para continuar.";
 
-export const USERS_TITLE = "Personas usuarias";
-export const USERS_DESCRIPTION =
+export const USERS_TITLE = "Personas usuarias";export const USERS_DESCRIPTION =
   "Busque, filtre y gestione accesos y roles.";
 export const USERS_SEARCH_LABEL = "Buscar por nombre o correo";
 export const USERS_ROLE_FILTER = "Rol";
@@ -251,11 +306,19 @@ export const DOCUMENT_NO_PERMISSION =
 export const DOCUMENT_VALIDATION_ERROR =
   "Falta el reverso o alguna foto. Complete las tres fotos para continuar.";
 
-export const DOCUMENT_RESULT_TITLE = "Resultado de su documento";
-export const DOCUMENT_MATCH_TITLE = "Sus datos coinciden";
+export const DOCUMENT_RESULT_TITLE = "Resultado de su documento";export const DOCUMENT_MATCH_TITLE = "Sus datos coinciden";
 export const DOCUMENT_MATCH_DETAIL =
   "Su documento pasó la revisión. Ya puede continuar con la verificación biométrica.";
 export const DOCUMENT_CONTINUE = "Continuar";
+export const DOCUMENT_REEXAMINE = "Solicitar reexamen";
+export const DOCUMENT_REEXAMINED =
+  "Reexamen solicitado. Revise el resultado actualizado.";
+export const DOCUMENT_REEXAMINE_FAILED =
+  "No pudimos solicitar el reexamen. Intente de nuevo.";
+export const DOCUMENT_REFRESH = "Actualizar estado";
+export const DOCUMENT_NO_EXAMINATION =
+  "Aún no hay un examen para ese documento.";
+export const DOCUMENT_BACK_TO_UPLOAD = "Volver a subir documentos";
 export const DOCUMENT_UNDER_REVIEW =
   "Sus documentos están en revisión. Le avisaremos cuando terminen.";
 export const DOCUMENT_MISMATCH =
@@ -342,3 +405,145 @@ export const NAV_ADMIN_PANEL = "Panel";
 export const NAV_ADMIN_PADRON = "Padrón";
 export const NAV_ADMIN_PROPOSALS = "Propuestas";
 export const NAV_ADMIN_COMMUNITY = "Comunidad";
+
+// ---------------------------------------------------------------------------
+// Propuestas y ciclo de votación (P21-P23). Usted, sobrio, sin tecnicismos.
+// ---------------------------------------------------------------------------
+
+export const PROPOSALS_TITLE = "Propuestas de su comunidad";
+export const PROPOSALS_DESCRIPTION =
+  "Solo las propuestas abiertas admiten autorización y voto.";
+export const PROPOSALS_EMPTY = "Aún no hay propuestas en esta comunidad.";
+export const PROPOSALS_LOADING = "Estamos cargando las propuestas.";
+export const PROPOSALS_ERROR = "No pudimos cargar las propuestas. Intente de nuevo.";
+export const PROPOSALS_DETAIL_TITLE = "Detalle de propuesta";
+export const PROPOSALS_DRAFT_TITLE = "Crear borrador";
+export const PROPOSALS_DRAFT_DETAIL =
+  "El borrador no es visible para votantes hasta que se abra.";
+export const PROPOSALS_COMMUNITY_LABEL = "Comunidad";
+export const PROPOSALS_OPTIONS_LABEL = "Opciones (una por línea)";
+export const PROPOSALS_OPTIONS_HINT = "Escriba al menos dos opciones, una por línea.";
+export const PROPOSALS_DRAFT_SUBMIT = "Crear borrador";
+export const PROPOSALS_OPEN_SUBMIT = "Abrir votación";
+export const PROPOSALS_REQUEST_AUTH = "Pedir autorización";
+export const PROPOSALS_VIEW_TALLY = "Ver escrutinio";
+export const PROPOSALS_VOTER_PREFIX = "Votante";
+export const PROPOSALS_RULE_PREFIX = "Regla congelada";
+export const PROPOSALS_NO_RULE = "Sin regla congelada aún";
+export const PROPOSALS_DRAFT_CREATED = "Borrador creado.";
+export const PROPOSALS_OPENED = "Propuesta abierta. Ya admite autorizaciones.";
+export const PROPOSALS_VIEW_DETAIL = "Ver detalle";
+export const PROPOSALS_SAVE_ERROR = "No pudimos guardar la propuesta";
+export const PROPOSALS_COMMUNITY_CLOSED =
+  "Su comunidad no acepta propuestas por ahora. Comuníquese con su administración.";
+
+// ---------------------------------------------------------------------------
+// Permisos y privacidad (P29, Ley 29733). Usted, sobrio, sin tecnicismos.
+// ---------------------------------------------------------------------------
+
+export const CONSENT_TITLE = "Mis permisos";
+export const CONSENT_DESCRIPTION =
+  "Usted decide para qué usamos sus datos. Puede retirar cada permiso cuando quiera.";
+export const CONSENT_EMAIL_LABEL = "Avisos por correo";
+export const CONSENT_EMAIL_DETAIL =
+  "Le escribimos para verificar su cuenta y recuperar su acceso.";
+export const CONSENT_BIOMETRIC_LABEL = "Tratamiento de su biometría";
+export const CONSENT_BIOMETRIC_DETAIL =
+  "Usamos su rostro solo para verificar que es usted al votar.";
+export const CONSENT_GRANTED = "Otorgado";
+export const CONSENT_REVOKED = "Retirado";
+export const CONSENT_UPDATED = "Su permiso se actualizó.";
+export const CONSENT_ERROR = "No pudimos actualizar su permiso. Intente de nuevo.";
+export const CONSENT_LOADING = "Estamos cargando sus permisos.";
+
+export const ERASURE_TITLE = "Eliminar mis datos";
+export const ERASURE_DESCRIPTION =
+  "Puede pedir que borremos sus datos personales (Ley 29733). Su voto ya emitido se conserva anonimizado para la auditoría.";
+export const ERASURE_SUBMIT = "Solicitar eliminación";
+export const ERASURE_REQUESTED_DETAIL =
+  "Recibimos su solicitud. Para continuar debe confirmarla: es irreversible.";
+export const ERASURE_CONFIRM = "Sí, eliminar mis datos";
+export const ERASURE_CANCEL = "Cancelar";
+export const ERASURE_CONFIRMED_DETAIL =
+  "Su solicitud quedó confirmada. Cada responsable la procesa por su lado.";
+export const ERASURE_PENDING_LABEL = "En proceso";
+export const ERASURE_CONFIRMED_LABEL = "Procesado";
+export const ERASURE_COMPLETED =
+  "Su solicitud se completó. Sus datos personales fueron eliminados.";
+export const ERASURE_FAILED =
+  "No pudimos procesar su solicitud. Intente de nuevo.";
+export const ERASURE_ALREADY_OPEN =
+  "Usted ya tiene una solicitud abierta. Complétela antes de pedir otra.";
+export const ERASURE_OWNERS: Record<string, string> = {
+  biometric: "Biometría",
+  wallet: "Billetera de firma",
+  membership: "Padrón",
+  notifications: "Avisos",
+};
+
+// ---------------------------------------------------------------------------
+// Padrón y membresías (P17-P20). Usted, sobrio, sin tecnicismos.
+// ---------------------------------------------------------------------------
+
+export const ROSTER_TITLE = "Padrón de la comunidad";
+export const ROSTER_DESCRIPTION =
+  "Solo las membresías activas cuentan para el quórum.";
+export const ROSTER_EMPTY = "Aún no hay membresías activas en esta comunidad.";
+export const ROSTER_LOADING = "Estamos cargando el padrón.";
+export const ROSTER_ERROR = "No pudimos cargar el padrón. Intente de nuevo.";
+export const ROSTER_COUNT = "miembros activos";
+export const ROSTER_VIEW_DETAIL = "Ver miembro";
+export const ROSTER_COL_MEMBER = "Miembro";
+export const ROSTER_COL_STATUS = "Estado";
+export const ROSTER_COL_ROLE = "Rol en la comunidad";
+export const ROSTER_COL_UNIT = "Unidad";
+
+export const MEMBERSHIP_MESSAGES: Record<MembershipErrorCode, string> = {
+  NOT_FOUND: "No encontramos ese registro",
+  ALREADY_MEMBER: "Ya existe una membresía vigente para este par",
+  ILLEGAL_TRANSITION: "Esa transición no está permitida en su estado actual",
+  ROLE_REQUIRES_ACTIVE: "El rol requiere una membresía activa",
+  COMMUNITY_CLOSED: "Su comunidad no acepta miembros por ahora",
+  TERMINAL: "Esa membresía ya terminó y no admite cambios",
+  UNAVAILABLE: "No pudimos registrar el cambio",
+  UNEXPECTED: "Ocurrió un error",
+};
+
+export const MEMBERSHIP_DETAILS: Record<MembershipErrorCode, string> = {
+  NOT_FOUND: "Vuelva al inicio e intente de nuevo.",
+  ALREADY_MEMBER: "Revise el padrón antes de registrar de nuevo.",
+  ILLEGAL_TRANSITION: "Consulte el estado actual en el padrón.",
+  ROLE_REQUIRES_ACTIVE: "Active primero la membresía.",
+  COMMUNITY_CLOSED: "Comuníquese con su administración.",
+  TERMINAL: "El historial se conserva para auditoría.",
+  UNAVAILABLE: "Intente de nuevo en unos minutos.",
+  UNEXPECTED: "Intente de nuevo en unos minutos.",
+};
+
+export const MEMBER_DETAIL_EYEBROW = "Padrón / Membresía";
+export const MEMBER_DETAIL_TITLE = "Detalle de membresía";
+export const MEMBER_ELIGIBLE = "Elegible para votar";
+export const MEMBER_NOT_ELIGIBLE = "No elegible";
+export const MEMBER_PERSON_LABEL = "Persona";
+export const MEMBER_COMMUNITY_LABEL = "Comunidad";
+export const MEMBER_STATUS_LABEL = "Estado";
+export const MEMBER_ROLE_LABEL = "Rol en la comunidad";
+export const MEMBER_UNIT_LABEL = "Unidad";
+export const MEMBER_REASON_LABEL = "Motivo";
+export const MEMBER_REASON_REQUIRED = "Indique el motivo para continuar.";
+export const MEMBER_UPDATED = "Membresía actualizada.";
+export const MEMBER_REGISTER_TITLE = "Registrar membresía";
+export const MEMBER_REGISTER_DESCRIPTION =
+  "Ingrese el identificador de la persona. La comunidad es la del padrón en pantalla.";
+export const MEMBER_REGISTER_SUBMIT = "Registrar";
+export const MEMBER_REGISTERED = "Membresía registrada.";
+export const MEMBER_TRANSITION_LABELS: Record<string, string> = {
+  activate: "Activar",
+  markDelinquent: "Marcar moroso",
+  clearDelinquency: "Limpiar morosidad",
+  suspend: "Suspender",
+  reinstate: "Rehabilitar",
+  terminate: "Terminar",
+  assignUnit: "Asignar unidad",
+  assignRole: "Asignar rol",
+};

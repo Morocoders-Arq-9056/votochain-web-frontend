@@ -19,6 +19,43 @@ export class FakeIdentityAdapter implements IdentityPort {
     return { verdict: "MATCH" };
   }
 
+  async latestExamination(): Promise<{
+    examinationId: string;
+    verdict: DocumentVerdict;
+    standing: string;
+  } | null> {
+    if (this.caso === "sinexamen") return null;
+    if (this.caso === "nocuincide") {
+      return {
+        examinationId: "ex-fake-1",
+        verdict: "MISMATCH",
+        standing: "CONCLUDED",
+      };
+    }
+    if (this.caso === "revision") {
+      return {
+        examinationId: "ex-fake-1",
+        verdict: "UNDER_REVIEW",
+        standing: "OPEN",
+      };
+    }
+    return {
+      examinationId: "ex-fake-1",
+      verdict: "MATCH",
+      standing: "CONCLUDED",
+    };
+  }
+
+  async requestReexamination(): Promise<{
+    examinationId: string;
+    verdict: DocumentVerdict;
+  }> {
+    if (this.caso === "fallida") {
+      throw new Error("reexamen no disponible");
+    }
+    return { examinationId: "ex-fake-2", verdict: "MATCH" };
+  }
+
   async referenceStatus() {
     if (this.caso === "stale") return { status: "STALE" as const };
     if (this.caso === "none") return { status: "NONE" as const };

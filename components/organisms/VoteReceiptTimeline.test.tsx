@@ -117,6 +117,34 @@ describe("VoteReceiptTimeline", () => {
     ).toBeNull();
   });
 
+  it("FAILED con propuesta abierta: ofrece pedir autorización nueva", () => {
+    render(
+      <VoteReceiptTimeline
+        proposal="p-1"
+        receipt={failedReceipt}
+        proposalOpen
+        retryHref="/autorizacion?proposal=p-1"
+      />,
+    );
+
+    expect(screen.getByText(/pida una autorización nueva/)).toBeInTheDocument();
+    const link = screen.getByRole("link", {
+      name: "Pedir autorización nueva",
+    });
+    expect(link).toHaveAttribute("href", "/autorizacion?proposal=p-1");
+  });
+
+  it("FAILED con propuesta cerrada: no ofrece reintentar", () => {
+    render(
+      <VoteReceiptTimeline proposal="p-1" receipt={failedReceipt} />,
+    );
+
+    expect(screen.getByText(/contacte soporte/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Pedir autorización nueva" }),
+    ).toBeNull();
+  });
+
   it("expone aria-live en la lista del journey", () => {
     const { container } = render(
       <VoteReceiptTimeline

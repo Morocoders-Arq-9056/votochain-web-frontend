@@ -1,4 +1,9 @@
-import type { OtpPort, OtpRequest, OtpVerify } from "@/lib/domain/otp/ports";
+import type {
+  ActivationState,
+  OtpPort,
+  OtpRequest,
+  OtpVerify,
+} from "@/lib/domain/otp/ports";
 import type {
   OtpChallenge,
   OtpVerifyOutcome,
@@ -33,5 +38,13 @@ export class FakeOtpAdapter implements OtpPort {
       return { ok: false };
     }
     return { ok: true };
+  }
+
+  async activationState(): Promise<ActivationState> {
+    if (this.caso === "confirmado") return { state: "VERIFIED" };
+    if (this.caso === "desconocido") return { state: "UNKNOWN" };
+    if (this.caso === "sin-codigo")
+      return { state: "PENDING", hasOpenChallenge: false };
+    return { state: "PENDING", hasOpenChallenge: true };
   }
 }

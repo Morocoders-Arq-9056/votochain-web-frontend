@@ -20,6 +20,7 @@ export type LoginCommand = z.infer<typeof LoginSchema>;
 
 export const LoginErrorSchema = z.enum([
   "INVALID_CREDENTIALS",
+  "NOT_ACTIVE",
   "LOCKED",
   "SUSPENDED",
   "PREVIOUS_SESSION",

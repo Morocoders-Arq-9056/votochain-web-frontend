@@ -28,21 +28,25 @@ export function DocumentFlow() {
         <DocumentUploadForm
           pending={pending}
           serverError={error}
-          onSubmit={async (input) => {
-            setPending(true);
-            setError(null);
-            try {
-              await submitDocument({
-                documentType: input.documentType,
-                consent: input.consent,
-              });
-              router.push(routes.documentoResultado());
-            } catch {
-              setError(DOCUMENT_VALIDATION_ERROR);
-            } finally {
-              setPending(false);
-            }
-          }}
+            onSubmit={async (input) => {
+              setPending(true);
+              setError(null);
+              try {
+                const outcome = await submitDocument({
+                  documentType: input.documentType,
+                  consent: input.consent,
+                });
+                router.push(
+                  routes.documentoResultado({
+                    documentRef: outcome.documentRef,
+                  }),
+                );
+              } catch {
+                setError(DOCUMENT_VALIDATION_ERROR);
+              } finally {
+                setPending(false);
+              }
+            }}
         />
       </div>
     </IdentityTemplate>

@@ -100,6 +100,43 @@ export class HttpIdentityAdapter implements IdentityPort {
     return { verdict: dto.usableMatch ? "MATCH" : "UNDER_REVIEW" };
   }
 
+  async latestExamination(input: {
+    personId: string;
+    documentRef: string;
+  }): Promise<{
+    examinationId: string;
+    verdict: DocumentVerdict;
+    standing: string;
+  } | null> {
+    try {
+      const history = await apiFetch<ExaminationHistoryResource>(
+        `/examinations/history?personId=${encodeURIComponent(input.personId)}&documentRef=${encodeURIComponent(input.documentRef)}`,
+      );
+      const items = history.items ?? [];
+      const latest = items[items.length - 1];
+      if (!latest) return null;
+      return {
+        examinationId: latest.id,
+        verdict: toVerdict(latest),
+        standing: latest.standing,
+      };
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null;
+      throw error;
+    }
+  }
+
+  async requestReexamination(input: {
+    examinationId: string;
+  }): Promise<{ examinationId: string; verdict: DocumentVerdict }> {
+    const created = await apiFetch<ExaminationResource>(
+      `/examinations/${encodeURIComponent(input.examinationId)}/reexaminations`,
+      { method: "POST" },
+    );
+    const examined = await examine(created.id);
+    return { examinationId: examined.id, verdict: toVerdict(examined) };
+  }
+
   async referenceStatus(input: { personId: string }) {
     try {
       const dto = await apiFetch<VerifiedNowResource>(

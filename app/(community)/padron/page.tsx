@@ -1,7 +1,19 @@
-export default function MembershipRollPage() {
+import { Suspense } from "react";
+import { PadronContent } from "./PadronContent";
+import { ROSTER_LOADING } from "@/lib/ui/copy";
+
+export default function MembershipRollPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ community?: string | string[] }>;
+}) {
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 pt-10">
-      <h1 className="font-display text-2xl">Padrón</h1>
-    </main>
+    <Suspense
+      fallback={
+        <p className="text-sm text-text-secondary">{ROSTER_LOADING}</p>
+      }
+    >
+      <PadronContent searchParams={searchParams} />
+    </Suspense>
   );
 }

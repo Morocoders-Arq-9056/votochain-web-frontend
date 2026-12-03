@@ -10,8 +10,10 @@ import {
   ACCOUNT_CHANGE_PASSWORD,
   ACCOUNT_EMAIL_LABEL,
   ACCOUNT_EXTERNAL_LABEL,
-  ACCOUNT_EXTERNAL_VALUE,
+  ACCOUNT_EXTERNAL_LINKED,
+  ACCOUNT_EXTERNAL_UNLINKED,
   ACCOUNT_GOOGLE_LINK,
+  ACCOUNT_GOOGLE_UNLINK,
   ACCOUNT_HISTORY_TITLE,
   ACCOUNT_NO_HISTORY,
   ACCOUNT_PANEL_TITLE,
@@ -30,6 +32,8 @@ type AccountHistoryEntry = {
 type AccountSecurityPanelProps = {
   email: string;
   verified: boolean;
+  outsideLinked?: boolean;
+  googlePending?: boolean;
   history: AccountHistoryEntry[];
   notice?: string | null;
   onAction: (action: "password" | "email" | "google" | "signout") => void;
@@ -38,6 +42,8 @@ type AccountSecurityPanelProps = {
 export function AccountSecurityPanel({
   email,
   verified,
+  outsideLinked = false,
+  googlePending = false,
   history,
   notice,
   onAction,
@@ -66,7 +72,7 @@ export function AccountSecurityPanel({
           <div>
             <dt className="text-xs text-text-secondary">{ACCOUNT_EXTERNAL_LABEL}</dt>
             <dd className="text-sm font-semibold text-text-primary">
-              {ACCOUNT_EXTERNAL_VALUE}
+              {outsideLinked ? ACCOUNT_EXTERNAL_LINKED : ACCOUNT_EXTERNAL_UNLINKED}
             </dd>
           </div>
         </dl>
@@ -80,8 +86,13 @@ export function AccountSecurityPanel({
           <Button type="button" variant="secondary" onClick={() => onAction("email")}>
             {ACCOUNT_CHANGE_EMAIL}
           </Button>
-          <Button type="button" variant="secondary" onClick={() => onAction("google")}>
-            {ACCOUNT_GOOGLE_LINK}
+          <Button
+            type="button"
+            variant="secondary"
+            loading={googlePending}
+            onClick={() => onAction("google")}
+          >
+            {outsideLinked ? ACCOUNT_GOOGLE_UNLINK : ACCOUNT_GOOGLE_LINK}
           </Button>
           <Button type="button" variant="ghost" onClick={() => onAction("signout")}>
             {ACCOUNT_SIGN_OUT}

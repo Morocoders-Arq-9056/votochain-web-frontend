@@ -12,6 +12,8 @@ type DocumentResultPanelProps = {
   noticeDetail: string;
   noticeTone: "info" | "success" | "warning" | "danger";
   history: { actor: string; occurredAt: string; reason: string }[];
+  actionLabel?: string;
+  actionPending?: boolean;
   onContinue: () => void;
 };
 
@@ -23,6 +25,8 @@ export function DocumentResultPanel({
   noticeDetail,
   noticeTone,
   history,
+  actionLabel = DOCUMENT_CONTINUE,
+  actionPending = false,
   onContinue,
 }: DocumentResultPanelProps) {
   return (
@@ -35,8 +39,8 @@ export function DocumentResultPanel({
           </p>
         ))}
         <Notice tone={noticeTone} title={noticeTitle} detail={noticeDetail} />
-        <Button type="button" onClick={onContinue}>
-          {DOCUMENT_CONTINUE}
+        <Button type="button" loading={actionPending} onClick={onContinue}>
+          {actionLabel}
         </Button>
       </section>
       <section className="flex flex-col rounded-card border border-border bg-surface p-5 shadow-card">

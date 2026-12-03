@@ -27,6 +27,14 @@ describe("toLoginErrorCode", () => {
     expect(toLoginErrorCode(409, "PreviousSession")).toBe("PREVIOUS_SESSION");
   });
 
+  it("403 'not active' (cuenta sin activar) es NOT_ACTIVE", () => {
+    expect(toLoginErrorCode(403, "not active")).toBe("NOT_ACTIVE");
+  });
+
+  it("403 con otro mensaje no es NOT_ACTIVE", () => {
+    expect(toLoginErrorCode(403, "forbidden")).toBe("UNAVAILABLE");
+  });
+
   it("500 sigue siendo UNAVAILABLE", () => {
     expect(toLoginErrorCode(500, "InternalError")).toBe("UNAVAILABLE");
   });

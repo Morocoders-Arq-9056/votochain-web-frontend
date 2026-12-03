@@ -2,7 +2,8 @@
 
 import { cookies } from "next/headers";
 import { createRegisterService } from "@/lib/application/register-user";
-import { authPort } from "@/lib/infrastructure/api/composition";
+import { createConsentService } from "@/lib/application/consent";
+import { authPort, consentPort } from "@/lib/infrastructure/api/composition";
 
 export async function registerUser(input: {
   email: string;
@@ -22,6 +23,15 @@ export async function registerUser(input: {
       sameSite: "lax",
       path: "/",
     });
+    // Persists the email-channel consent (P29). Best effort: registration
+    // already succeeded, so a grant failure must not roll it back.
+    await createConsentService(consentPort())
+      .grant({
+        personId: outcome.personId,
+        scope: "EMAIL_NOTIFICATIONS",
+        policyVersion: "v1",
+      })
+      .catch(() => ({ ok: false as const, code: "UNAVAILABLE" as const }));
   }
   return outcome;
 }

@@ -73,26 +73,23 @@ describe("HttpOtpAdapter.request", () => {
     expect(result.purpose).toBe("recovery");
   });
 
-  it("mapea vote→login y ante fallo devuelve el fallback local", async () => {
+  it("mapea vote→login y ante fallo propaga el error (sin fallback ficticio)", async () => {
     const fetchMock = vi.fn(async () =>
       jsonResponse({ message: "boom", statusCode: 500 }, 500),
     );
     vi.stubGlobal("fetch", fetchMock);
 
-    const result = await new HttpOtpAdapter().request({
-      personId: "per-1",
-      purpose: "vote",
-    });
+    await expect(
+      new HttpOtpAdapter().request({
+        personId: "per-1",
+        purpose: "vote",
+      }),
+    ).rejects.toBeInstanceOf(Error);
 
     expect(JSON.parse(
       (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1]
         .body as string,
     ).purpose).toBe("login");
-    expect(result).toEqual({
-      purpose: "vote",
-      expiresInSeconds: 300,
-      attemptsLeft: 5,
-    });
   });
 });
 
@@ -254,5 +251,92 @@ describe("HttpOtpAdapter.resetSecret", () => {
       }),
     ).resolves.toEqual({ ok: false });
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("HttpOtpAdapter.activationState", () => {
+  it("CONFIRMED en el historial es VERIFIED (consulta email-verification)", async () => {
+    const fetchMock = vi.fn(async () =>
+      jsonResponse(
+        [challenge({ standing: "OPEN" }), challenge({ standing: "CONFIRMED" })],
+        200,
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      new HttpOtpAdapter().activationState({ email: "ada@votachain.dev" }),
+    ).resolves.toEqual({ state: "VERIFIED" });
+    const [url] = fetchMock.mock.calls[0] as unknown as [string];
+    expect(url).toContain(
+      "/challenges?email=ada%40votachain.dev&purpose=email-verification",
+    );
+  });
+
+  it("OPEN sin CONFIRMED es PENDING con código vigente", async () => {
+    const fetchMock = vi.fn(async () => jsonResponse([challenge()], 200));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      new HttpOtpAdapter().activationState({ email: "ada@votachain.dev" }),
+    ).resolves.toEqual({ state: "PENDING", hasOpenChallenge: true });
+  });
+
+  it("OPEN con ventana vencida no bloquea la emisión (stale)", async () => {
+    const stale = vi.fn(async () =>
+      jsonResponse(
+        [
+          challenge({
+            standing: "OPEN",
+            expiresAt: new Date(Date.now() - 60_000).toISOString(),
+            requestedAt: new Date(Date.now() - 600_000).toISOString(),
+          }),
+        ],
+        200,
+      ),
+    );
+    vi.stubGlobal("fetch", stale);
+
+    await expect(
+      new HttpOtpAdapter().activationState({ email: "ada@votachain.dev" }),
+    ).resolves.toEqual({ state: "PENDING", hasOpenChallenge: false });
+  });
+
+  it("historial vacío o solo expirado es PENDING sin código vigente", async () => {
+    const empty = vi.fn(async () => jsonResponse([], 200));
+    vi.stubGlobal("fetch", empty);
+    await expect(
+      new HttpOtpAdapter().activationState({ email: "ada@votachain.dev" }),
+    ).resolves.toEqual({ state: "PENDING", hasOpenChallenge: false });
+
+    const expired = vi.fn(async () =>
+      jsonResponse([challenge({ standing: "EXPIRED" })], 200),
+    );
+    vi.stubGlobal("fetch", expired);
+    await expect(
+      new HttpOtpAdapter().activationState({ email: "ada@votachain.dev" }),
+    ).resolves.toEqual({ state: "PENDING", hasOpenChallenge: false });
+  });
+
+  it("404 (correo sin cuenta) es UNKNOWN", async () => {
+    const fetchMock = vi.fn(async () =>
+      jsonResponse({ message: "address held by nobody", statusCode: 404 }, 404),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      new HttpOtpAdapter().activationState({ email: "nadie@votachain.dev" }),
+    ).resolves.toEqual({ state: "UNKNOWN" });
+  });
+
+  it("500 propaga el error (el servicio degrada a UNAVAILABLE)", async () => {
+    const fetchMock = vi.fn(async () =>
+      jsonResponse({ message: "boom", statusCode: 500 }, 500),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      new HttpOtpAdapter().activationState({ email: "ada@votachain.dev" }),
+    ).rejects.toBeInstanceOf(Error);
   });
 });

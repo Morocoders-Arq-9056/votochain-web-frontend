@@ -5,6 +5,11 @@ import type {
   CloseProposalOutcome,
   CloseStep,
 } from "@/lib/domain/voting/close-proposal.vo";
+import type {
+  DraftProposal,
+  Proposal,
+  ProposalOutcome,
+} from "@/lib/domain/voting/proposal.vo";
 import type { TallyResult } from "@/lib/domain/voting/tally.vo";
 import type { VoteCastErrorCode } from "@/lib/domain/voting/vote-cast-error";
 import type { VoterReceipt } from "@/lib/domain/voting/voter-receipt.vo";
@@ -33,6 +38,21 @@ export interface TallyPort {
   getTally(proposalId: string): Promise<TallyResult>;
   closeProposal(command: CloseProposalCommand): Promise<CloseProposalOutcome>;
   closeStep(proposalId: string): Promise<{ step: CloseStep }>;
+}
+
+/**
+ * Proposal lifecycle port (Voting BC UC1 draft, UC2 open + reads).
+ * Scrutiny and closing live in TallyPort — different reasons to change
+ * (ISP): this port owns the proposal from draft to open.
+ */
+export interface ProposalPort {
+  draft(command: DraftProposal): Promise<ProposalOutcome<Proposal>>;
+  open(proposalId: string): Promise<ProposalOutcome<Proposal>>;
+  list(input: {
+    communityId: string;
+    status?: "DRAFT" | "OPEN" | "CLOSED" | "TALLIED";
+  }): Promise<Proposal[]>;
+  getById(proposalId: string): Promise<Proposal | null>;
 }
 
 export type CastVoteOutcome =

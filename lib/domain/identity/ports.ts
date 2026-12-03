@@ -15,6 +15,26 @@ export interface IdentityPort {
     personId: string;
     documentRef: string;
   }): Promise<{ verdict: DocumentVerdict }>;
+  /**
+   * Último examen del par (UC5 historia). Fuente para el reexamen (UC4):
+   * `POST /examinations/:id/reexaminations` vincula el examen nuevo al
+   * anterior, por eso se necesita su id.
+   */
+  latestExamination(input: {
+    personId: string;
+    documentRef: string;
+  }): Promise<{
+    examinationId: string;
+    verdict: DocumentVerdict;
+    standing: string;
+  } | null>;
+  /**
+   * Solicita un reexamen del examen indicado y lo examina (UC4 + UC2):
+   * devuelve el veredicto del examen nuevo.
+   */
+  requestReexamination(input: {
+    examinationId: string;
+  }): Promise<{ examinationId: string; verdict: DocumentVerdict }>;
   referenceStatus(input: {
     personId: string;
   }): Promise<{ status: BiometricReferenceStatus }>;
