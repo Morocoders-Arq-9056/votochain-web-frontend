@@ -53,9 +53,11 @@ function toneFor(
  */
 export function DocumentResultFlow({
   examination,
+  proposal,
 }: {
   examination: { examinationId: string; verdict: DocumentVerdict } | null;
   documentRef?: string;
+  proposal?: string;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -92,7 +94,7 @@ export function DocumentResultFlow({
           noticeTone="info"
           history={[]}
           actionLabel={DOCUMENT_BACK_TO_UPLOAD}
-          onContinue={() => router.push(routes.documento())}
+          onContinue={() => router.push(routes.documento({ proposal }))}
         />
       </IdentityTemplate>
     );
@@ -118,7 +120,7 @@ export function DocumentResultFlow({
             { actor: "Sistema", occurredAt: "Hoy", reason: "Validó anverso y reverso." },
             { actor: "Sistema", occurredAt: "Hoy", reason: "Comparó su rostro con el documento." },
           ]}
-          onContinue={() => router.push(routes.biometria())}
+          onContinue={() => router.push(routes.biometria({ proposal }))}
         />
       </IdentityTemplate>
     );
@@ -172,7 +174,7 @@ export function DocumentResultFlow({
           noticeTone="warning"
           history={[]}
           actionLabel={DOCUMENT_BACK_TO_UPLOAD}
-          onContinue={() => router.push(routes.documento())}
+          onContinue={() => router.push(routes.documento({ proposal }))}
         />
       </IdentityTemplate>
     );

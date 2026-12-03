@@ -6,6 +6,7 @@ import {
 } from "@/lib/infrastructure/api/composition";
 import { env } from "@/lib/infrastructure/env";
 import { explorerTxUrl } from "@/lib/ui/explorer";
+import { getProposalDisplay } from "@/lib/ui/proposal-display";
 import { routes } from "@/lib/ui/routes";
 import { ReceiptRefresher } from "./ReceiptRefresher";
 
@@ -29,11 +30,13 @@ export async function ReceiptContent({
     <>
       <ReceiptRefresher status={receipt.status} />
       <VoteReceiptTimeline
-        proposal={receipt.proposalId}
+        proposal={getProposalDisplay(receipt.proposalId).title}
         receipt={receipt}
         explorerUrl={
           receipt.txHash
-            ? explorerTxUrl(env.NEXT_PUBLIC_EXPLORER_URL, receipt.txHash)
+            ? (env.USE_MOCK_API
+                ? routes.explorar(receipt.txHash)
+                : explorerTxUrl(env.NEXT_PUBLIC_EXPLORER_URL, receipt.txHash))
             : undefined
         }
         proposalOpen={proposalOpen}

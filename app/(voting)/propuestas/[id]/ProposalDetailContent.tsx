@@ -1,17 +1,21 @@
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import { VotingTemplate } from "@/components/templates/VotingTemplate";
+import { roleAwareNav, toSidebarItems } from "@/components/organisms/identityNav";
 import { createProposalsService } from "@/lib/application/proposals";
-import { proposalPort } from "@/lib/infrastructure/api/composition";
+import { createViewerRolesService } from "@/lib/application/resolve-viewer-roles";
 import {
-  NAV_ADMIN_COMMUNITY,
-  NAV_ADMIN_PADRON,
-  NAV_ADMIN_PANEL,
-  NAV_ADMIN_PROPOSALS,
+  proposalPort,
+  managedUsersPort,
+  membershipPort,
+} from "@/lib/infrastructure/api/composition";
+import { ANONYMOUS_ROLES } from "@/lib/domain/membership/viewer-roles.vo";
+import {
   PROPOSALS_DESCRIPTION,
   PROPOSALS_DETAIL_TITLE,
   PROPOSALS_ERROR,
 } from "@/lib/ui/copy";
-import { routes } from "@/lib/ui/routes";
+import { canManageProposals } from "@/lib/ui/proposals-access";
 import { ProposalDetailFlow } from "./ProposalDetailFlow";
 
 export async function ProposalDetailContent({
@@ -20,6 +24,19 @@ export async function ProposalDetailContent({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+
+  const jar = await cookies();
+  const roles = await createViewerRolesService({
+    membership: membershipPort(),
+    managedUsers: managedUsersPort(),
+  })
+    .resolve({
+      personId: jar.get("personId")?.value ?? "",
+      email: jar.get("email")?.value ?? "",
+    })
+    .catch(() => ANONYMOUS_ROLES);
+  const sidebarItems = toSidebarItems(roleAwareNav(roles, "vote"));
+
   const service = createProposalsService(proposalPort());
   let proposal: Awaited<ReturnType<typeof service.getById>>;
   try {
@@ -32,12 +49,7 @@ export async function ProposalDetailContent({
         title={PROPOSALS_DETAIL_TITLE}
         subtitle={PROPOSALS_DESCRIPTION}
         sidebarLabel="Administrador"
-        sidebarItems={[
-          { href: routes.home(), label: NAV_ADMIN_PANEL },
-          { href: routes.padron(), label: NAV_ADMIN_PADRON },
-          { href: routes.propuesta(id), label: NAV_ADMIN_PROPOSALS, active: true },
-          { href: routes.permisos(), label: NAV_ADMIN_COMMUNITY },
-        ]}
+        sidebarItems={sidebarItems}
         actorLine="Condominio Los Olivos"
       >
         <p role="alert" className="text-sm text-danger">
@@ -54,15 +66,13 @@ export async function ProposalDetailContent({
       title={PROPOSALS_DETAIL_TITLE}
       subtitle={PROPOSALS_DESCRIPTION}
       sidebarLabel="Administrador"
-      sidebarItems={[
-        { href: routes.home(), label: NAV_ADMIN_PANEL },
-        { href: routes.padron(), label: NAV_ADMIN_PADRON },
-        { href: routes.propuesta(id), label: NAV_ADMIN_PROPOSALS, active: true },
-        { href: routes.permisos(), label: NAV_ADMIN_COMMUNITY },
-      ]}
+      sidebarItems={sidebarItems}
       actorLine="Condominio Los Olivos"
     >
-      <ProposalDetailFlow proposal={proposal} />
+      <ProposalDetailFlow
+        proposal={proposal}
+        canOpen={canManageProposals(roles, proposal.communityId)}
+      />
     </VotingTemplate>
   );
 }

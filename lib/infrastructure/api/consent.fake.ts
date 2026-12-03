@@ -1,3 +1,4 @@
+import { getFakeDb, saveFakeDb } from "@/lib/infrastructure/api/fake-db";
 import type {
   ConsentOutcome,
   ConsentPort,
@@ -8,23 +9,24 @@ import type {
   GrantConsent,
 } from "@/lib/domain/consent/consent.vo";
 
-/** In-memory consent records. Mirrors HTTP semantics (409 already-granted is success). */
+/** Consent records backed by the shared mock DB. */
 export class FakeConsentAdapter implements ConsentPort {
   constructor(private readonly _caso?: string) {}
 
-  private readonly records = new Map<string, ConsentState>();
-
-  private key(personId: string, scope: ConsentScope): string {
-    return `${personId}:${scope}`;
-  }
-
   async grant(command: GrantConsent): Promise<ConsentOutcome> {
-    this.records.set(this.key(command.personId, command.scope), {
+    const db = getFakeDb();
+    const existing = db.consents.find(
+      (c) => c.personId === command.personId && c.scope === command.scope,
+    );
+    const state: ConsentState = {
       granted: true,
       policyVersion: command.policyVersion,
       since: new Date().toISOString(),
       standing: "GRANTED",
-    });
+    };
+    if (existing) existing.state = state;
+    else db.consents.push({ personId: command.personId, scope: command.scope, state });
+    saveFakeDb();
     return { ok: true };
   }
 
@@ -33,7 +35,9 @@ export class FakeConsentAdapter implements ConsentPort {
     scope: ConsentScope;
   }): Promise<ConsentState> {
     return (
-      this.records.get(this.key(input.personId, input.scope)) ?? {
+      getFakeDb().consents.find(
+        (c) => c.personId === input.personId && c.scope === input.scope,
+      )?.state ?? {
         granted: false,
         policyVersion: "v1",
         since: null,
@@ -46,12 +50,24 @@ export class FakeConsentAdapter implements ConsentPort {
     personId: string;
     scope: ConsentScope;
   }): Promise<ConsentOutcome> {
-    const current = await this.state(input);
-    this.records.set(this.key(input.personId, input.scope), {
-      ...current,
-      granted: false,
-      standing: "REVOKED",
-    });
+    const db = getFakeDb();
+    const existing = db.consents.find(
+      (c) => c.personId === input.personId && c.scope === input.scope,
+    );
+    if (existing) {
+      existing.state = {
+        ...existing.state,
+        granted: false,
+        standing: "REVOKED",
+      };
+    } else {
+      db.consents.push({
+        personId: input.personId,
+        scope: input.scope,
+        state: { granted: false, policyVersion: "v1", since: null, standing: "REVOKED" },
+      });
+    }
+    saveFakeDb();
     return { ok: true };
   }
 }

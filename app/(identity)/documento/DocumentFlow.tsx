@@ -13,7 +13,7 @@ import {
 } from "@/lib/ui/copy";
 import { routes } from "@/lib/ui/routes";
 
-export function DocumentFlow() {
+export function DocumentFlow({ proposal }: { proposal?: string }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,17 +28,21 @@ export function DocumentFlow() {
         <DocumentUploadForm
           pending={pending}
           serverError={error}
-            onSubmit={async (input) => {
-              setPending(true);
-              setError(null);
-              try {
-                const outcome = await submitDocument({
-                  documentType: input.documentType,
-                  consent: input.consent,
-                });
+              onSubmit={async (input) => {
+                setPending(true);
+                setError(null);
+                try {
+                  const outcome = await submitDocument({
+                    documentType: input.documentType,
+                    consent: input.consent,
+                    frontName: input.frontName,
+                    backName: input.backName,
+                    selfieName: input.selfieName,
+                  });
                 router.push(
                   routes.documentoResultado({
                     documentRef: outcome.documentRef,
+                    proposal,
                   }),
                 );
               } catch {

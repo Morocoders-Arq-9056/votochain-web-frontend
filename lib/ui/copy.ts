@@ -15,6 +15,12 @@ export const SIGNED_VOTE_PENDING_DETAIL =
   "Su intención se firmó y está en cola de envío. Solo Confirmado en blockchain cuenta.";
 export const SIGNED_VOTE_PENDING_ACTION = "Ver recibo";
 
+export const AUTHORIZATION_GUIDE_TITLE = "Elija una propuesta para autorizarse";
+export const AUTHORIZATION_GUIDE_DETAIL =
+  "Para votar necesita una autorización vigente. Elija una propuesta abierta y pida la suya.";
+export const AUTHORIZATION_GUIDE_CTA = "Ver propuestas";
+export const AUTHORIZATION_NOT_MEMBER_REASON =
+  "Aún no es miembro de esta comunidad. Pida su registro en el padrón.";
 export const CONSUMED_AUTHORIZATION_TITLE = "Ya usó esta autorización";
 export const CONSUMED_AUTHORIZATION_DETAIL =
   "La autorización fue consumida al firmar. El voto original se conserva. Consulte su recibo; no vuelva a votar con esta autorización.";
@@ -79,6 +85,13 @@ export const NAV_HOME = "Inicio";
 export const NAV_VOTE = "Votar";
 export const NAV_VERIFICATION = "Verificación";
 export const NAV_ACCOUNT = "Cuenta";
+export const NAV_PADRON = "Padrón";
+export const NAV_USERS = "Usuarios";
+export const NAV_MENU_LABEL = "Menú";
+export const VOTE_GUIDE_TITLE = "Elija una propuesta para votar";
+export const VOTE_GUIDE_DETAIL =
+  "Para votar necesita una autorización vigente. Elija una propuesta abierta y pida la suya.";
+export const VOTE_GUIDE_CTA = "Ver propuestas";
 export const ACCESS_CONTEXT_EYEBROW = "Condominio Los Olivos";
 export const ACCESS_CONTEXT_TITLE = "Acceso seguro. Participación verificable.";
 export const ACCESS_CONTEXT_DETAIL =
@@ -213,6 +226,11 @@ export const ACCOUNT_VERIFIED_BADGE = "CORREO VERIFICADO";
 export const ACCOUNT_EMAIL_LABEL = "Correo electrónico";
 export const ACCOUNT_ROLES_LABEL = "Roles";
 export const ACCOUNT_ROLES_VALUE = "Miembro";
+export const ROLE_SYSTEM_ADMIN_LABEL = "Administración del sistema";
+export const ROLE_OWNER_LABEL = "Propietaria";
+export const ROLE_PRESIDENT_LABEL = "Presidenta";
+export const ROLE_BOARD_MEMBER_LABEL = "Vocal";
+export const ROLE_NONE_LABEL = "Sin rol asignado";
 export const ACCOUNT_EXTERNAL_LABEL = "Identidad externa";
 export const ACCOUNT_EXTERNAL_LINKED = "Google · vinculada";
 export const ACCOUNT_EXTERNAL_UNLINKED = "Google · no vinculada";
@@ -228,6 +246,27 @@ export const ACCOUNT_GOOGLE_UNLINK_FAILED =
 export const ACCOUNT_GOOGLE_LINK_INFO =
   "La vinculación con Google aún no está disponible en esta versión. Puede ingresar con su correo y contraseña.";
 export const ACCOUNT_SIGN_OUT = "Cerrar sesión";
+export const ACCOUNT_PERSON_CODE_LABEL = "Su código de persona";
+export const ACCOUNT_PERSON_CODE_DETAIL =
+  "Compártalo con su administración para que le registre en el padrón de su comunidad.";
+export const ACCOUNT_PERSON_CODE_COPY = "Copiar código";
+export const ACCOUNT_PERSON_CODE_COPIED = "Código copiado.";
+export const ACCOUNT_ACCESS_TITLE = "Sus accesos";
+export const ACCOUNT_ACCESS_PADRON = "Padrón de su comunidad";
+export const ACCOUNT_ACCESS_PADRON_DETAIL =
+  "Active, suspenda y gestione roles de las membresías.";
+export const ACCOUNT_ACCESS_PROPOSALS = "Propuestas y votaciones";
+export const ACCOUNT_ACCESS_PROPOSALS_DETAIL =
+  "Cree borradores, abra votaciones y consulte el escrutinio.";
+export const ACCOUNT_ACCESS_USERS = "Personas usuarias y roles";
+export const ACCOUNT_ACCESS_USERS_DETAIL =
+  "Gestione accesos de administración del sistema.";
+export const ACCOUNT_ACCESS_JOIN = "Únase a una comunidad";
+export const ACCOUNT_ACCESS_JOIN_DETAIL =
+  "Elija su comunidad y pida su ingreso al padrón.";
+export const ACCOUNT_ACCESS_PENDING = "Su solicitud está pendiente";
+export const ACCOUNT_ACCESS_PENDING_DETAIL =
+  "La directiva la revisará pronto. Mientras tanto no puede votar.";
 export const ACCOUNT_PASSWORD_CHANGED =
   "Su contraseña se actualizó. Las demás sesiones se cerraron.";
 export const ACCOUNT_EMAIL_PENDING =
@@ -251,6 +290,14 @@ export const USERS_ERROR =
   "No pudimos cargar la lista. Intente de nuevo.";
 export const USERS_UPDATED = "Acceso actualizado correctamente.";
 export const USERS_VIEW_PROFILE = "Ver perfil";
+export const USERS_ROLE_ADMIN_LABEL = "Administrador";
+export const USERS_ROLE_MEMBER_LABEL = "Miembro";
+export const USERS_PROFILE_TITLE = "Perfil de persona usuaria";
+export const USERS_PROFILE_MANAGED = "Acceso administrado por su comunidad.";
+export const USERS_ACTION_GRANT_ADMIN = "Dar rol de administración";
+export const USERS_ACTION_REVOKE_ADMIN = "Quitar rol de administración";
+export const USERS_ACTION_SUSPEND = "Suspender acceso";
+export const USERS_ACTION_REINSTATE = "Rehabilitar acceso";
 
 export const REQUEST_CODE_TITLE = "Solicite su código";
 export const REQUEST_CODE_DESCRIPTION =
@@ -293,6 +340,9 @@ export const DOCUMENT_BACK_TITLE = "Reverso del documento";
 export const DOCUMENT_SELFIE_TITLE = "Foto de su rostro";
 export const DOCUMENT_UPLOAD = "Subir foto";
 export const DOCUMENT_SUBMIT = "Enviar documentos";
+export const DOCUMENT_NAME_HINT =
+  "Para la demo el veredicto depende del nombre: foto_dni aprueba; foto_borrosa, foto_recortada, foto_vencida o foto_nocoincide fallan.";
+export const DOCUMENT_NO_FILE = "Elija una foto para cada casilla.";
 export const DOCUMENT_CONSENT =
   "Acepto el tratamiento de mi documento para verificar mi identidad.";
 export const DOCUMENT_SENDING = "Estamos enviando sus documentos…";
@@ -367,6 +417,17 @@ export const LIVENESS_CONSENT =
   "Acepto el tratamiento de mi biometría para esta verificación.";
 export const LIVENESS_START = "Iniciar verificación";
 export const LIVENESS_CONTINUE = "Continuar";
+export const LIVENESS_CAPTURE = "Capturar selfie";
+export const LIVENESS_RETAKE = "Repetir captura";
+export const LIVENESS_UPLOAD_FALLBACK = "Subir foto en su lugar";
+export const LIVENESS_CAMERA_DENIED =
+  "No pudimos acceder a su cámara. Revise el permiso del navegador o suba una foto.";
+export const LIVENESS_SUMMARY_TITLE = "Revise su verificación";
+export const LIVENESS_SUMMARY_DETAIL =
+  "Compare el recorte de su documento con su captura. Si es usted, confirme para continuar.";
+export const LIVENESS_DNI_LABEL = "Documento (recorte)";
+export const LIVENESS_SELFIE_LABEL = "Prueba de vida (captura)";
+export const LIVENESS_CONFIRM_SUMMARY = "Confirmar y continuar";
 
 export const VERIFICATION_STATUS_TITLE = "Su verificación";
 export const VERIFICATION_ACTIVE_TITLE = "Su referencia está activa";
@@ -434,8 +495,31 @@ export const PROPOSALS_DRAFT_CREATED = "Borrador creado.";
 export const PROPOSALS_OPENED = "Propuesta abierta. Ya admite autorizaciones.";
 export const PROPOSALS_VIEW_DETAIL = "Ver detalle";
 export const PROPOSALS_SAVE_ERROR = "No pudimos guardar la propuesta";
+export const PROPOSALS_NOT_ALLOWED =
+  "Solo la directiva de su comunidad puede crear y abrir votaciones.";
 export const PROPOSALS_COMMUNITY_CLOSED =
   "Su comunidad no acepta propuestas por ahora. Comuníquese con su administración.";
+export const PROPOSAL_001_TITLE = "Mantenimiento de áreas comunes";
+export const PROPOSAL_001_SUMMARY =
+  "Cuota extraordinaria para el mantenimiento de áreas comunes del condominio.";
+export const PROPOSAL_002_TITLE = "Elección de junta directiva";
+export const PROPOSAL_002_SUMMARY =
+  "Renovación de la junta directiva para el periodo 2026-2027.";
+export const PROPOSAL_003_TITLE = "Ampliación del presupuesto";
+export const PROPOSAL_003_SUMMARY =
+  "Voto decisivo: ampliación del presupuesto anual de seguridad.";
+export const EXPLORER_TITLE = "Constancia en cadena";
+export const EXPLORER_DEMO_NOTE =
+  "Entorno de demostración: esta cadena es simulada por el mock. Con el backend real aquí se ve el explorador público.";
+export const EXPLORER_BLOCK_LABEL = "Bloque";
+export const EXPLORER_TX_LABEL = "Transacción";
+export const EXPLORER_SIGNER_LABEL = "Firmante";
+export const EXPLORER_PROPOSAL_LABEL = "Propuesta";
+export const EXPLORER_CHOICE_LABEL = "Opción";
+export const EXPLORER_STATUS_LABEL = "Estado";
+export const EXPLORER_SIGNATURE_LABEL = "Firma digital (simulada)";
+export const EXPLORER_VIEW_RECEIPT = "Ver mi constancia";
+export const EXPLORER_NOT_FOUND = "No encontramos esa transacción.";
 
 // ---------------------------------------------------------------------------
 // Permisos y privacidad (P29, Ley 29733). Usted, sobrio, sin tecnicismos.
@@ -492,6 +576,11 @@ export const ROSTER_EMPTY = "Aún no hay membresías activas en esta comunidad."
 export const ROSTER_LOADING = "Estamos cargando el padrón.";
 export const ROSTER_ERROR = "No pudimos cargar el padrón. Intente de nuevo.";
 export const ROSTER_COUNT = "miembros activos";
+export const ROSTER_ACTIVE_TITLE = "Activas";
+export const ROSTER_PENDING_TITLE = "Solicitudes pendientes";
+export const ROSTER_PENDING_EMPTY = "Sin solicitudes pendientes.";
+export const ROSTER_CHOOSE_TITLE = "Elija una comunidad";
+export const ROSTER_CHOOSE_EMPTY = "Aún no hay comunidades registradas.";
 export const ROSTER_VIEW_DETAIL = "Ver miembro";
 export const ROSTER_COL_MEMBER = "Miembro";
 export const ROSTER_COL_STATUS = "Estado";
@@ -501,6 +590,7 @@ export const ROSTER_COL_UNIT = "Unidad";
 export const MEMBERSHIP_MESSAGES: Record<MembershipErrorCode, string> = {
   NOT_FOUND: "No encontramos ese registro",
   ALREADY_MEMBER: "Ya existe una membresía vigente para este par",
+  NOT_ALLOWED: "Solo la directiva puede registrar a otras personas",
   ILLEGAL_TRANSITION: "Esa transición no está permitida en su estado actual",
   ROLE_REQUIRES_ACTIVE: "El rol requiere una membresía activa",
   COMMUNITY_CLOSED: "Su comunidad no acepta miembros por ahora",
@@ -512,6 +602,7 @@ export const MEMBERSHIP_MESSAGES: Record<MembershipErrorCode, string> = {
 export const MEMBERSHIP_DETAILS: Record<MembershipErrorCode, string> = {
   NOT_FOUND: "Vuelva al inicio e intente de nuevo.",
   ALREADY_MEMBER: "Revise el padrón antes de registrar de nuevo.",
+  NOT_ALLOWED: "Pida su propio registro con “Solicitar unirme”.",
   ILLEGAL_TRANSITION: "Consulte el estado actual en el padrón.",
   ROLE_REQUIRES_ACTIVE: "Active primero la membresía.",
   COMMUNITY_CLOSED: "Comuníquese con su administración.",
@@ -525,6 +616,7 @@ export const MEMBER_DETAIL_TITLE = "Detalle de membresía";
 export const MEMBER_ELIGIBLE = "Elegible para votar";
 export const MEMBER_NOT_ELIGIBLE = "No elegible";
 export const MEMBER_PERSON_LABEL = "Persona";
+export const MEMBER_PERSON_HINT = "Código de persona (lo ve en su Cuenta).";
 export const MEMBER_COMMUNITY_LABEL = "Comunidad";
 export const MEMBER_STATUS_LABEL = "Estado";
 export const MEMBER_ROLE_LABEL = "Rol en la comunidad";
@@ -537,6 +629,22 @@ export const MEMBER_REGISTER_DESCRIPTION =
   "Ingrese el identificador de la persona. La comunidad es la del padrón en pantalla.";
 export const MEMBER_REGISTER_SUBMIT = "Registrar";
 export const MEMBER_REGISTERED = "Membresía registrada.";
+export const MEMBER_JOIN_TITLE = "Solicitar unirme a esta comunidad";
+export const MEMBER_JOIN_DETAIL =
+  "Pida su ingreso: quedará pendiente hasta que la directiva la apruebe.";
+export const MEMBER_JOIN_SUBMIT = "Solicitar unirme";
+export const MEMBER_JOIN_REQUESTED = "Solicitud enviada. Quedó pendiente de aprobación.";
+export const MEMBER_JOIN_FAILED = "No pudimos enviar su solicitud. Intente de nuevo.";
+export const MEMBER_OWN_REQUEST_TITLE = "Unirse a esta comunidad";
+export const MEMBER_OWN_REQUEST_DETAIL =
+  "Envía tu solicitud con un toque. La administración la aprueba en el padrón.";
+export const MEMBER_OWN_REQUEST_SUBMIT = "Solicitar unirme";
+export const MEMBER_OWN_REQUEST_SENT =
+  "Solicitud enviada. Está pendiente de aprobación.";
+export const MEMBER_OWN_REQUEST_PENDING =
+  "Tu solicitud está pendiente de aprobación.";
+export const MEMBER_OWN_REQUEST_INACTIVE =
+  "Tu membresía no está activa. Comunícate con tu administración.";
 export const MEMBER_TRANSITION_LABELS: Record<string, string> = {
   activate: "Activar",
   markDelinquent: "Marcar moroso",

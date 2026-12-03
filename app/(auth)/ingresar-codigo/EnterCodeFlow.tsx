@@ -30,9 +30,11 @@ import { routes } from "@/lib/ui/routes";
 export function EnterCodeFlow({
   purpose = "vote",
   email,
+  proposalId,
 }: {
   purpose?: "vote" | "recovery";
   email?: string;
+  proposalId?: string;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -110,7 +112,15 @@ export function EnterCodeFlow({
                 setNotice(ENTER_CODE_RECOVERY_VERIFIED);
               } else {
                 setNotice(ENTER_CODE_RECOVERY_VERIFIED);
-                setTimeout(() => router.push(routes.votar()), 600);
+                setTimeout(
+                  () =>
+                    router.push(
+                      proposalId
+                        ? routes.autorizacion({ proposal: proposalId })
+                        : routes.votar(),
+                    ),
+                  600,
+                );
               }
             } else {
               setError(

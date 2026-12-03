@@ -1,21 +1,23 @@
 import Link from "next/link";
-import { Home, ReceiptText, ScanFace, UserRound, Vote, LayoutDashboard } from "lucide-react";
+import { Home, ReceiptText, ScanFace, UserRound, Users, Vote, LayoutDashboard, ClipboardList } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type NavigationItem = {
   href: string;
   label: string;
-  icon: "home" | "vote" | "receipt" | "dashboard" | "identity" | "account";
+  icon: "home" | "vote" | "receipt" | "dashboard" | "identity" | "account" | "padron" | "users";
   active?: boolean;
 };
 
-const ICONS = {
+export const ICONS = {
   home: Home,
   vote: Vote,
   receipt: ReceiptText,
   dashboard: LayoutDashboard,
   identity: ScanFace,
   account: UserRound,
+  padron: ClipboardList,
+  users: Users,
 } as const;
 
 export function BottomNavigation({ items }: { items: NavigationItem[] }) {

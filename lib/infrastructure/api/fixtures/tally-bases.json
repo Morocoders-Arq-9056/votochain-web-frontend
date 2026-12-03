@@ -1,0 +1,4 @@
+[
+  { "proposalId": "prop-001", "si": 48, "no": 18, "abstencion": 6, "eligible": 100 },
+  { "proposalId": "prop-003", "si": 49, "no": 49, "abstencion": 2, "eligible": 100 }
+]

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/atoms/Button";
 import { FormField } from "@/components/molecules/FormField";
 import { Textarea } from "@/components/atoms/Textarea";
@@ -9,9 +10,11 @@ import {
   NOT_FOUND_TITLE,
   PROPOSALS_COMMUNITY_CLOSED,
   PROPOSALS_COMMUNITY_LABEL,
+  PROPOSALS_DRAFT_CREATED,
   PROPOSALS_DRAFT_DETAIL,
   PROPOSALS_DRAFT_SUBMIT,
   PROPOSALS_DRAFT_TITLE,
+  PROPOSALS_NOT_ALLOWED,
   PROPOSALS_OPTIONS_HINT,
   PROPOSALS_OPTIONS_LABEL,
   PROPOSALS_SAVE_ERROR,
@@ -24,10 +27,20 @@ import { draftProposal } from "@/app/(voting)/propuestas/actions";
  * options (one per line) and delegates to the draftProposal action.
  * Validation errors are friendly es-PE, never technical codes.
  */
-export function ProposalDraftForm({ onCreated }: { onCreated?: () => void }) {
-  const [communityId, setCommunityId] = useState("");
+export function ProposalDraftForm({
+  defaultCommunityId,
+  communities,
+  onCreated,
+}: {
+  defaultCommunityId?: string;
+  communities?: string[];
+  onCreated?: () => void;
+}) {
+  const router = useRouter();
+  const [communityId, setCommunityId] = useState(defaultCommunityId ?? "");
   const [optionsText, setOptionsText] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function handleSubmit(event: React.FormEvent) {
@@ -41,14 +54,17 @@ export function ProposalDraftForm({ onCreated }: { onCreated?: () => void }) {
       return;
     }
     setError(null);
+    setNotice(null);
     startTransition(async () => {
       const outcome = await draftProposal({
         communityId: communityId.trim(),
         options,
       });
       if (outcome.ok) {
-        setCommunityId("");
+        setCommunityId(defaultCommunityId ?? "");
         setOptionsText("");
+        setNotice(PROPOSALS_DRAFT_CREATED);
+        router.refresh();
         onCreated?.();
         return;
       }
@@ -65,12 +81,18 @@ export function ProposalDraftForm({ onCreated }: { onCreated?: () => void }) {
         <p className="text-sm text-text-secondary">{PROPOSALS_DRAFT_DETAIL}</p>
       </header>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <FormField
-          id="draft-community"
-          label={PROPOSALS_COMMUNITY_LABEL}
-          value={communityId}
-          onChange={setCommunityId}
-        />
+      <FormField
+        id="draft-community"
+        label={PROPOSALS_COMMUNITY_LABEL}
+        value={communityId}
+        onChange={setCommunityId}
+        list="draft-communities"
+      />
+      <datalist id="draft-communities">
+        {(communities ?? []).map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
         <Textarea
           id="draft-options"
           label={PROPOSALS_OPTIONS_LABEL}
@@ -81,6 +103,11 @@ export function ProposalDraftForm({ onCreated }: { onCreated?: () => void }) {
         {error && (
           <p role="alert" className="text-sm text-danger">
             {error}
+          </p>
+        )}
+        {notice && (
+          <p role="status" className="text-sm text-success">
+            {notice}
           </p>
         )}
         <div className="form-actions">
@@ -97,6 +124,8 @@ function proposalErrorMessage(code: ProposalErrorCode): string {
   switch (code) {
     case "NOT_FOUND":
       return NOT_FOUND_TITLE;
+    case "NOT_ALLOWED":
+      return PROPOSALS_NOT_ALLOWED;
     case "COMMUNITY_CLOSED":
       return PROPOSALS_COMMUNITY_CLOSED;
     case "UNAVAILABLE":

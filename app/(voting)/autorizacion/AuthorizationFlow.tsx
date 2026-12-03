@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { BottomNavigation } from "@/components/organisms/BottomNavigation";
+import { BottomNavigation, type NavigationItem } from "@/components/organisms/BottomNavigation";
 import { VoteAuthorizationChecklist } from "@/components/organisms/VoteAuthorizationChecklist";
+import { getProposalDisplay } from "@/lib/ui/proposal-display";
 import type { AuthorizationOutcome } from "@/lib/domain/voting/vote-authorization.vo";
 import type { ChecklistCriterion } from "@/lib/ui/checklist";
 import { routes } from "@/lib/ui/routes";
@@ -17,17 +18,19 @@ export function AuthorizationFlow({
   criteria,
   outcome,
   proposalId,
+  nav,
 }: {
   criteria: ChecklistCriterion[];
   outcome: AuthorizationOutcome;
   proposalId: string;
+  nav?: NavigationItem[];
 }) {
   const router = useRouter();
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-bg px-4 py-6 md:max-w-3xl lg:max-w-5xl">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 md:max-w-2xl lg:max-w-3xl">
         <VoteAuthorizationChecklist
-          proposal="Mantenimiento de áreas comunes"
+          proposal={getProposalDisplay(proposalId).title}
           criteria={criteria}
           outcome={outcome}
           onVoteNow={() =>
@@ -45,12 +48,16 @@ export function AuthorizationFlow({
               }),
             )
           }
-          onStartLiveness={() => router.push(routes.documento())}
+          onStartLiveness={() =>
+            router.push(
+              routes.documento(proposalId ? { proposal: proposalId } : undefined),
+            )
+          }
           onRequestAgain={() => router.refresh()}
         />
       </div>
       <div className="lg:hidden">
-        <BottomNavigation items={NAV_ITEMS} />
+        <BottomNavigation items={nav ?? NAV_ITEMS} />
       </div>
     </main>
   );

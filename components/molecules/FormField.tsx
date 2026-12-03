@@ -5,6 +5,7 @@ type FormFieldProps = {
   label: string;
   value?: string;
   hint?: string;
+  list?: string;
   state?: "default" | "error";
   type?: React.InputHTMLAttributes<HTMLInputElement>["type"];
   onChange?: (value: string) => void;
@@ -19,6 +20,7 @@ export function FormField({
   label,
   value,
   hint,
+  list,
   state = "default",
   type = "text",
   onChange,
@@ -31,6 +33,7 @@ export function FormField({
       value={value}
       hint={hint}
       state={state}
+      list={list}
       onChange={(event) => onChange?.(event.target.value)}
     />
   );

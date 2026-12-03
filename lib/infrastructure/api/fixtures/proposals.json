@@ -1,0 +1,23 @@
+[
+  {
+    "proposalId": "prop-001",
+    "communityId": "com-01",
+    "status": "OPEN",
+    "options": ["SI", "NO", "ABSTENCION"],
+    "quorum": { "threshold": 0.5, "basis": "activos" }
+  },
+  {
+    "proposalId": "prop-002",
+    "communityId": "com-01",
+    "status": "DRAFT",
+    "options": ["SI", "NO"],
+    "quorum": null
+  },
+  {
+    "proposalId": "prop-003",
+    "communityId": "com-01",
+    "status": "OPEN",
+    "options": ["SI", "NO", "ABSTENCION"],
+    "quorum": { "threshold": 0.5, "basis": "activos" }
+  }
+]

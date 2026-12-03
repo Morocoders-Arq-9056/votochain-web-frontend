@@ -36,6 +36,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# mock local db (USE_MOCK_API=true). Cada dev tiene la suya; el seed vive en
+# lib/infrastructure/api/fixtures/. Borrar el archivo = volver al seed.
+.mock-db.json
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

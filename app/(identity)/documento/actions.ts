@@ -11,12 +11,15 @@ async function personId(): Promise<string> {
 export async function submitDocument(input: {
   documentType: string;
   consent: boolean;
+  frontName?: string;
+  backName?: string;
+  selfieName?: string;
 }) {
   const upload = {
     documentType: input.documentType,
-    frontName: "anverso.jpg",
-    backName: "reverso.jpg",
-    selfieName: "rostro.jpg",
+    frontName: input.frontName ?? "anverso.jpg",
+    backName: input.backName ?? "reverso.jpg",
+    selfieName: input.selfieName ?? "rostro.jpg",
     acceptedPolicyVersion: input.consent ? "v1" : "",
   };
   const outcome = await createDocumentService(identityPort()).upload({

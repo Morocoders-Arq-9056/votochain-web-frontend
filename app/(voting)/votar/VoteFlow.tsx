@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { BottomNavigation } from "@/components/organisms/BottomNavigation";
+import { BottomNavigation, type NavigationItem } from "@/components/organisms/BottomNavigation";
 import { SignModal } from "@/components/organisms/SignModal";
 import { VoteForm, type VoteOption } from "@/components/organisms/VoteForm";
 import { VOTE_CAST_DETAILS, VOTE_CAST_MESSAGES } from "@/lib/ui/copy";
@@ -27,12 +27,14 @@ export function VoteFlow({
   frozenRule,
   voterSummary,
   validUntil,
+  nav,
 }: {
   authorizationId: string;
   proposalTitle: string;
   frozenRule: string;
   voterSummary: string;
   validUntil: string;
+  nav?: NavigationItem[];
 }) {
   const router = useRouter();
   const [selectedValue, setSelectedValue] = useState<string | null>(null);
@@ -91,7 +93,7 @@ export function VoteFlow({
       </div>
 
       <div className="lg:hidden">
-        <BottomNavigation items={NAV_ITEMS} />
+        <BottomNavigation items={nav ?? NAV_ITEMS} />
       </div>
 
       <SignModal

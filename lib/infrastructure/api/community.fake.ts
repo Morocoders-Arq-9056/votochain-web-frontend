@@ -1,10 +1,11 @@
+import { getFakeDb } from "@/lib/infrastructure/api/fake-db";
 import type { CommunityPort } from "@/lib/domain/community/ports";
-import type { CommunityStandingAnswer } from "@/lib/domain/community/community.vo";
+import type { CommunityStandingAnswer, CommunitySummary } from "@/lib/domain/community/community.vo";
 
 export class FakeCommunityAdapter implements CommunityPort {
   constructor(private readonly caso?: string) {}
 
-  async standing(): Promise<CommunityStandingAnswer | null> {
+  async standing(communityId: string): Promise<CommunityStandingAnswer | null> {
     if (this.caso === "desconocida") return null;
     if (this.caso === "suspendida") {
       return {
@@ -13,10 +14,24 @@ export class FakeCommunityAdapter implements CommunityPort {
         acceptsProposals: false,
       };
     }
-    return {
-      standing: "ACTIVE",
-      acceptsMembers: true,
-      acceptsProposals: true,
-    };
+    const stored = getFakeDb().communities.find(
+      (c) => c.communityId === communityId,
+    )?.standing;
+    if (stored) return stored;
+    // Compatibilidad: `com-01` del seed siempre existe aunque el id varíe.
+    return (
+      getFakeDb().communities[0]?.standing ?? {
+        standing: "ACTIVE",
+        acceptsMembers: true,
+        acceptsProposals: true,
+      }
+    );
+  }
+
+  async list(): Promise<CommunitySummary[]> {
+    return getFakeDb().communities.map((c) => ({
+      communityId: c.communityId,
+      standing: c.standing.standing,
+    }));
   }
 }

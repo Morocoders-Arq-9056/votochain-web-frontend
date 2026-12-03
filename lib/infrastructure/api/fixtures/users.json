@@ -1,0 +1,51 @@
+[
+  {
+    "userId": "fake-user-id",
+    "personId": "per-fake",
+    "email": "maria@example.pe",
+    "standing": "ACTIVE",
+    "outsideLinked": []
+  },
+  {
+    "userId": "usr-vinculado",
+    "personId": "per-vinculado",
+    "email": "vinculado@example.pe",
+    "standing": "ACTIVE",
+    "outsideLinked": ["auth0"]
+  },
+  {
+    "userId": "usr-duena",
+    "personId": "persona-demo",
+    "email": "duena@example.pe",
+    "standing": "ACTIVE",
+    "outsideLinked": []
+  },
+  {
+    "userId": "usr-observadora",
+    "personId": "persona-observadora",
+    "email": "observadora@example.pe",
+    "standing": "ACTIVE",
+    "outsideLinked": []
+  },
+  {
+    "userId": "usr-admin",
+    "personId": "per-admin",
+    "email": "admin@example.pe",
+    "standing": "ACTIVE",
+    "outsideLinked": []
+  },
+  {
+    "userId": "usr-moroso",
+    "personId": "persona-morosa",
+    "email": "moroso@example.pe",
+    "standing": "ACTIVE",
+    "outsideLinked": []
+  },
+  {
+    "userId": "usr-suspendido",
+    "personId": "per-suspendido",
+    "email": "suspendido@example.pe",
+    "standing": "SUSPENDED",
+    "outsideLinked": []
+  }
+]

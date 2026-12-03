@@ -169,6 +169,7 @@ describe("HttpMembershipAdapter transitions", () => {
 describe("toMembershipErrorCode", () => {
   it("mapea 404/409/422/red a códigos de dominio", () => {
     expect(toMembershipErrorCode(404, "Membership not found")).toBe("NOT_FOUND");
+    expect(toMembershipErrorCode(403, "Forbidden")).toBe("NOT_ALLOWED");
     expect(toMembershipErrorCode(409, "Role requires ACTIVE")).toBe(
       "ROLE_REQUIRES_ACTIVE",
     );

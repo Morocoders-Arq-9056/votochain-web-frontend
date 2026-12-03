@@ -33,6 +33,7 @@ export const routes = {
   cuenta: () => "/cuenta",
   cambiarCorreo: () => "/cambiar-correo",
   usuarios: () => "/usuarios",
+  usuario: (id: string) => `/usuarios/${encodeURIComponent(id)}`,
   votar: (input?: { authorization?: string; proposal?: string; validUntil?: string }) => {
     const params = new URLSearchParams();
     if (input?.authorization) params.set("authorization", input.authorization);
@@ -41,7 +42,12 @@ export const routes = {
     const query = params.toString();
     return query ? `/votar?${query}` : "/votar";
   },
-  propuestas: () => "/propuestas",
+  propuestas: (input?: { community?: string }) => {
+    const params = new URLSearchParams();
+    if (input?.community) params.set("community", input.community);
+    const query = params.toString();
+    return query ? `/propuestas?${query}` : "/propuestas";
+  },
   propuesta: (id: string) => `/propuestas/${id}`,
   autorizacion: (input?: { proposal?: string }) => {
     const params = new URLSearchParams();
@@ -51,19 +57,47 @@ export const routes = {
   },
   cierre: (id: string) => `/cierre/${id}`,
   recibo: (voteId: string) => `/recibo/${voteId}`,
-  padron: () => "/padron",
+  explorar: (txHash: string) => `/explorar/${encodeURIComponent(txHash)}`,
+  padron: (input?: { community?: string }) => {
+    const params = new URLSearchParams();
+    if (input?.community) params.set("community", input.community);
+    const query = params.toString();
+    return query ? `/padron?${query}` : "/padron";
+  },
   membresia: (id: string) => `/padron/${encodeURIComponent(id)}`,
   permisos: () => "/permisos",
-  documento: () => "/documento",
-  documentoResultado: (input?: { documentRef?: string }) => {
+  documento: (input?: { proposal?: string }) => {
+    const params = new URLSearchParams();
+    if (input?.proposal) params.set("proposal", input.proposal);
+    const query = params.toString();
+    return query ? `/documento?${query}` : "/documento";
+  },
+  documentoResultado: (input?: { documentRef?: string; proposal?: string }) => {
     const params = new URLSearchParams();
     if (input?.documentRef) params.set("documentRef", input.documentRef);
+    if (input?.proposal) params.set("proposal", input.proposal);
     const query = params.toString();
     return query ? `/documento/resultado?${query}` : "/documento/resultado";
   },
-  biometria: () => "/biometria",
-  pruebaDeVida: () => "/prueba-de-vida",
-  miVerificacion: () => "/mi-verificacion",
+  biometria: (input?: { proposal?: string }) => {
+    const params = new URLSearchParams();
+    if (input?.proposal) params.set("proposal", input.proposal);
+    const query = params.toString();
+    return query ? `/biometria?${query}` : "/biometria";
+  },
+  pruebaDeVida: (input?: { proposal?: string }) => {
+    const params = new URLSearchParams();
+    if (input?.proposal) params.set("proposal", input.proposal);
+    const query = params.toString();
+    return query ? `/prueba-de-vida?${query}` : "/prueba-de-vida";
+  },
+  miVerificacion: (input?: { proposal?: string; fresh?: string }) => {
+    const params = new URLSearchParams();
+    if (input?.proposal) params.set("proposal", input.proposal);
+    if (input?.fresh) params.set("fresh", input.fresh);
+    const query = params.toString();
+    return query ? `/mi-verificacion?${query}` : "/mi-verificacion";
+  },
 } as const;
 
 export type AppRoute = keyof typeof routes;

@@ -1,47 +1,53 @@
+import { getFakeDb, randomTxHash, saveFakeDb } from "@/lib/infrastructure/api/fake-db";
 import type { CastVoteCommand } from "@/lib/domain/voting/cast-vote.vo";
 import type { VoteDeliveryPort } from "@/lib/domain/voting/ports";
 import type { VoterReceipt } from "@/lib/domain/voting/voter-receipt.vo";
 
 /**
- * Prototype adapter (F7 swaps it for the real Voting BC client). It mimics the
- * backend's lifecycle: a cast vote is SIGNED until the delivery confirms it.
+ * Delivery adapter backed by the shared mock DB (seeded from fixtures JSON).
+ * `castVote` persiste el recibo: votar crea un recibo que luego lee `tally`
+ * y `getReceipt`. Idempotente por `authorizationId`: reintentar la misma
+ * autorización devuelve el mismo voto (igual que `Idempotency-Key` en HTTP).
  */
 export class FakeVotingDeliveryAdapter implements VoteDeliveryPort {
   async castVote(command: CastVoteCommand): Promise<VoterReceipt> {
-    return {
-      voteId: "demo",
-      proposalId: "propuesta-demo",
+    const db = getFakeDb();
+    const existing = db.receipts.find((r) => r.voteId === command.authorizationId);
+    if (existing) return existing;
+
+    const open = db.proposals.find((p) => p.status === "OPEN");
+    const receipt: VoterReceipt = {
+      voteId: command.authorizationId,
+      proposalId:
+        db.proposals.some((p) => p.proposalId === command.authorizationId)
+          ? command.authorizationId
+          : (open?.proposalId ?? "prop-001"),
       voterAddress: "0x0000000000000000000000000000000000000000",
       choice: command.choice,
-      status: "SIGNED",
+      status: "CONFIRMED",
+      txHash: randomTxHash(),
     };
+    db.receipts.push(receipt);
+    saveFakeDb();
+    return receipt;
   }
 
-  async getReceipt(proposalId: string): Promise<VoterReceipt | null> {
-    if (proposalId === "fallido") {
-      return {
-        voteId: "v-demo-fallido",
-        proposalId,
-        voterAddress: "0x0000000000000000000000000000000000000000",
-        choice: "SI",
-        status: "FAILED",
-      };
-    }
-    if (proposalId !== "demo") return null;
-
-    return {
-      voteId: "v-demo",
-      proposalId,
-      voterAddress: "0x0000000000000000000000000000000000000000",
-      choice: "SI",
-      status: "CONFIRMED",
-      txHash:
-        "0x9f3a7c21b8e4d5f6a2c9b0d1e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f",
-    };
+  async getReceipt(
+    proposalId: string,
+    voterAddress?: string,
+  ): Promise<VoterReceipt | null> {
+    const db = getFakeDb();
+    return (
+      db.receipts.find(
+        (r) =>
+          r.proposalId === proposalId &&
+          (!voterAddress || r.voterAddress === voterAddress),
+      ) ?? null
+    );
   }
 
   async getReceiptById(voteId: string): Promise<VoterReceipt | null> {
-    if (voteId === "demo") return this.getReceipt("demo");
-    return null;
+    const db = getFakeDb();
+    return db.receipts.find((r) => r.voteId === voteId) ?? null;
   }
 }

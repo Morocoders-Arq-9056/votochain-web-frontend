@@ -32,6 +32,7 @@ type AccountHistoryEntry = {
 type AccountSecurityPanelProps = {
   email: string;
   verified: boolean;
+  rolesLabel?: string;
   outsideLinked?: boolean;
   googlePending?: boolean;
   history: AccountHistoryEntry[];
@@ -42,6 +43,7 @@ type AccountSecurityPanelProps = {
 export function AccountSecurityPanel({
   email,
   verified,
+  rolesLabel,
   outsideLinked = false,
   googlePending = false,
   history,
@@ -66,7 +68,7 @@ export function AccountSecurityPanel({
           <div>
             <dt className="text-xs text-text-secondary">{ACCOUNT_ROLES_LABEL}</dt>
             <dd className="text-sm font-semibold text-text-primary">
-              {ACCOUNT_ROLES_VALUE}
+              {rolesLabel ?? ACCOUNT_ROLES_VALUE}
             </dd>
           </div>
           <div>

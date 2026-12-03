@@ -1,0 +1,29 @@
+[
+  {
+    "membershipId": "mem-01",
+    "personId": "persona-demo",
+    "communityId": "com-01",
+    "status": "ACTIVE",
+    "role": "OWNER",
+    "unitCode": "A-101",
+    "lastVerdict": "MATCH"
+  },
+  {
+    "membershipId": "mem-02",
+    "personId": "persona-observadora",
+    "communityId": "com-01",
+    "status": "REQUESTED",
+    "role": "PRESIDENT",
+    "unitCode": null,
+    "lastVerdict": null
+  },
+  {
+    "membershipId": "mem-03",
+    "personId": "persona-morosa",
+    "communityId": "com-01",
+    "status": "DELINQUENT",
+    "role": "OWNER",
+    "unitCode": "A-102",
+    "lastVerdict": "MATCH"
+  }
+]

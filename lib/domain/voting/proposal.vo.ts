@@ -30,6 +30,7 @@ export type DraftProposal = z.infer<typeof DraftProposalSchema>;
 
 export type ProposalErrorCode =
   | "NOT_FOUND"
+  | "NOT_ALLOWED"
   | "COMMUNITY_CLOSED"
   | "UNAVAILABLE"
   | "UNEXPECTED";

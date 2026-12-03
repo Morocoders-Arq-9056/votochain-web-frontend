@@ -4,8 +4,10 @@ import { useState, useTransition } from "react";
 import { Badge } from "@/components/atoms/Badge";
 import { Button } from "@/components/atoms/Button";
 import type { Proposal } from "@/lib/domain/voting/proposal.vo";
+import { getProposalDisplay } from "@/lib/ui/proposal-display";
 import {
   NOT_FOUND_TITLE,
+  PROPOSALS_NOT_ALLOWED,
   PROPOSALS_NO_RULE,
   PROPOSALS_OPENED,
   PROPOSALS_OPEN_SUBMIT,
@@ -34,7 +36,13 @@ function toneFor(status: Proposal["status"]) {
  * ballot options, opens the proposal when DRAFT, links to authorization
  * when OPEN and to scrutiny when CLOSED/TALLIED.
  */
-export function ProposalDetailFlow({ proposal }: { proposal: Proposal }) {
+export function ProposalDetailFlow({
+  proposal,
+  canOpen,
+}: {
+  proposal: Proposal;
+  canOpen: boolean;
+}) {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -47,16 +55,27 @@ export function ProposalDetailFlow({ proposal }: { proposal: Proposal }) {
         setNotice(PROPOSALS_OPENED);
         return;
       }
-      setError(outcome.code === "NOT_FOUND" ? NOT_FOUND_TITLE : UNEXPECTED_TITLE);
+        setError(
+          outcome.code === "NOT_FOUND"
+            ? NOT_FOUND_TITLE
+            : outcome.code === "NOT_ALLOWED"
+              ? PROPOSALS_NOT_ALLOWED
+              : UNEXPECTED_TITLE,
+        );
     });
   }
+
+  const display = getProposalDisplay(proposal.proposalId);
 
   return (
     <section className="flex w-full flex-col gap-4 rounded-card border border-border bg-surface p-5 shadow-card">
       <header className="flex flex-col gap-1">
         <h2 className="font-display text-xl text-text-primary">
-          {proposal.proposalId}
+          {display.title}
         </h2>
+        {display.summary && (
+          <p className="text-sm text-text-secondary">{display.summary}</p>
+        )}
         <Badge tone={toneFor(proposal.status)}>{proposal.status}</Badge>
       </header>
       <ul className="flex flex-col gap-1">
@@ -82,11 +101,16 @@ export function ProposalDetailFlow({ proposal }: { proposal: Proposal }) {
         </p>
       )}
       <div className="form-actions">
-        {proposal.status === "DRAFT" && (
-          <Button type="button" onClick={handleOpen} disabled={isPending}>
-            {PROPOSALS_OPEN_SUBMIT}
-          </Button>
-        )}
+        {proposal.status === "DRAFT" &&
+          (canOpen ? (
+            <Button type="button" onClick={handleOpen} disabled={isPending}>
+              {PROPOSALS_OPEN_SUBMIT}
+            </Button>
+          ) : (
+            <p role="note" className="text-sm text-text-secondary">
+              {PROPOSALS_NOT_ALLOWED}
+            </p>
+          ))}
         {(proposal.status === "OPEN" || notice) && (
           <a
             href={routes.autorizacion({ proposal: proposal.proposalId })}

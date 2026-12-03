@@ -7,6 +7,7 @@ import { Badge } from "@/components/atoms/Badge";
 import { Button } from "@/components/atoms/Button";
 import { FormField } from "@/components/molecules/FormField";
 import { identityNav } from "@/components/organisms/identityNav";
+import type { NavigationItem } from "@/components/organisms/BottomNavigation";
 import type {
   EligibilityAnswer,
   MembershipRecord,
@@ -40,9 +41,11 @@ const ROLES = ["PRESIDENT", "BOARD_MEMBER", "OWNER"] as const;
 export function MemberDetailFlow({
   record,
   eligibility,
+  nav,
 }: {
   record: MembershipRecord;
   eligibility: EligibilityAnswer | null;
+  nav?: NavigationItem[];
 }) {
   const router = useRouter();
   const [reason, setReason] = useState("");
@@ -91,7 +94,7 @@ export function MemberDetailFlow({
       eyebrow={MEMBER_DETAIL_EYEBROW}
       title={MEMBER_DETAIL_TITLE}
       description={record.membershipId}
-      nav={identityNav("dashboard")}
+      nav={nav ?? identityNav("dashboard")}
     >
       <div className="flex w-full flex-col gap-4">
         <dl className="grid w-full grid-cols-1 gap-3 rounded-card border border-border bg-surface p-[var(--panel-pad)] shadow-card sm:grid-cols-2">

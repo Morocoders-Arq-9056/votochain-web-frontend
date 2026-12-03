@@ -1,4 +1,5 @@
-import type { ManagedUserList } from "@/lib/domain/membership/managed-user.vo";
+import { getFakeDb, newMockId, saveFakeDb } from "@/lib/infrastructure/api/fake-db";
+import type { ManagedUserList, MembershipAction } from "@/lib/domain/membership/managed-user.vo";
 import type {
   MembershipPort,
   ManagedUsersPort,
@@ -8,128 +9,86 @@ import type {
   EligibilityAnswer,
   MembershipRecord,
   RegisterMembership,
+  TransitionReason,
 } from "@/lib/domain/membership/membership.vo";
 
-const SEED: ManagedUserList = {
-  total: 4,
-  items: [
-    {
-      id: "u-01",
-      name: "María Quispe",
-      email: "maria@example.pe",
-      role: "VOTER",
-      standing: "ACTIVE",
-    },
-    {
-      id: "u-02",
-      name: "José Huamán",
-      email: "jose@example.pe",
-      role: "ADMIN",
-      standing: "ACTIVE",
-    },
-    {
-      id: "u-03",
-      name: "Ana Torres",
-      email: "ana@example.pe",
-      role: "VOTER",
-      standing: "SUSPENDED",
-    },
-    {
-      id: "u-04",
-      name: "Luis Paredes",
-      email: "luis@example.pe",
-      role: "VOTER",
-      standing: "ACTIVE",
-    },
-  ],
-};
-
 /**
- * IAM-admin projection (P5). No backend listing endpoint exists, so this
- * adapter is permanently in-memory by design — it is not a stand-in for
- * an HTTP adapter.
+ * IAM-admin projection backed by the shared mock DB (`managed-users.json`).
+ * Filtra por query/role/standing y permite cambiar rol/standing en memoria.
  */
 export class FakeManagedUsersAdapter implements ManagedUsersPort {
-  async list(query: string): Promise<ManagedUserList> {
+  async list(query: string, role: string, standing: string): Promise<ManagedUserList> {
+    const db = getFakeDb();
     const q = query.trim().toLowerCase();
-    if (!q) return SEED;
-    return {
-      total: SEED.items.filter(
-        (u) =>
+    const items = db.managedUsers.filter(
+      (u) =>
+        (!q ||
           u.name.toLowerCase().includes(q) ||
-          u.email.toLowerCase().includes(q),
-      ).length,
-      items: SEED.items.filter(
-        (u) =>
-          u.name.toLowerCase().includes(q) ||
-          u.email.toLowerCase().includes(q),
-      ),
-    };
+          u.email.toLowerCase().includes(q)) &&
+        (!role || u.role === role) &&
+        (!standing || u.standing === standing),
+    );
+    return { total: items.length, items };
   }
 
-  async applyAction(): Promise<{ ok: boolean }> {
+  async applyAction(userId: string, action: MembershipAction): Promise<{ ok: boolean }> {
+    const db = getFakeDb();
+    const user = db.managedUsers.find((u) => u.id === userId);
+    if (!user) return { ok: false };
+    if (action === "GRANT_ADMIN") user.role = "ADMIN";
+    if (action === "REVOKE_ADMIN") user.role = "VOTER";
+    if (action === "SUSPEND") user.standing = "SUSPENDED";
+    if (action === "REINSTATE") user.standing = "ACTIVE";
+    saveFakeDb();
     return { ok: true };
   }
 }
 
-function seedRecord(overrides: Partial<MembershipRecord>): MembershipRecord {
-  return {
-    membershipId: "mem-01",
-    personId: "persona-demo",
-    communityId: "com-01",
-    status: "ACTIVE",
-    role: "OWNER",
-    unitCode: "A-101",
-    lastVerdict: "MATCH",
-    ...overrides,
-  };
-}
-
 /**
- * In-memory Membership BC. Mirrors HTTP semantics: unknown ids answer
- * NOT_FOUND, illegal transitions answer ILLEGAL_TRANSITION, absence
- * answers eligible:false (never throws).
+ * Membership BC backed by the shared mock DB (`memberships.json`).
+ * `register` persiste y `judgeEligibility` lee el estado real.
  */
 export class FakeMembershipAdapter implements MembershipPort {
   constructor(private readonly _caso?: string) {}
-  private readonly records: MembershipRecord[] = [
-    seedRecord({}),
-    seedRecord({
-      membershipId: "mem-02",
-      personId: "persona-observadora",
-      status: "REQUESTED",
-      role: "PRESIDENT",
-      unitCode: null,
-      lastVerdict: null,
-    }),
-  ];
 
+  /**
+   * Espejo del backend (`GET /memberships?communityId=`): devuelve TODAS
+   * las de la comunidad, sin filtrar por estado. La UI separa activas
+   * (quórum) de pendientes; el agregado juzga cada transición.
+   */
   async roster(communityId: string): Promise<MembershipRecord[]> {
-    return this.records.filter(
-      (r) => r.communityId === communityId && r.status === "ACTIVE",
+    return getFakeDb().memberships.filter(
+      (r) => r.communityId === communityId,
     );
   }
 
   async membershipsByPerson(personId: string): Promise<MembershipRecord[]> {
-    return this.records.filter((r) => r.personId === personId);
+    return getFakeDb().memberships.filter((r) => r.personId === personId);
   }
 
   async getById(membershipId: string): Promise<MembershipRecord | null> {
-    return this.records.find((r) => r.membershipId === membershipId) ?? null;
+    return getFakeDb().memberships.find((r) => r.membershipId === membershipId) ?? null;
   }
 
   async register(
     command: RegisterMembership,
   ): Promise<MembershipOutcome<MembershipRecord>> {
-    const record = seedRecord({
-      membershipId: `mem-${this.records.length + 1}`,
+    const db = getFakeDb();
+    const dupe = db.memberships.find(
+      (r) => r.personId === command.personId && r.communityId === command.communityId,
+    );
+    if (dupe) return { ok: false, code: "ALREADY_MEMBER" };
+    const record: MembershipRecord = {
+      membershipId: newMockId("mem"),
       personId: command.personId,
       communityId: command.communityId,
       status: "REQUESTED",
+      role: "OWNER",
       unitCode: command.unitCode ?? null,
       lastVerdict: null,
-    });
-    this.records.push(record);
+    };
+    db.memberships.push(record);
+    saveFakeDb();
     return { ok: true, value: record };
   }
 
@@ -137,7 +96,7 @@ export class FakeMembershipAdapter implements MembershipPort {
     personId: string;
     communityId: string;
   }): Promise<EligibilityAnswer> {
-    const found = this.records.find(
+    const found = getFakeDb().memberships.find(
       (r) => r.personId === input.personId && r.communityId === input.communityId,
     );
     if (!found || found.status !== "ACTIVE") {
@@ -149,7 +108,7 @@ export class FakeMembershipAdapter implements MembershipPort {
     }
     return {
       eligible: true,
-      snapshotRef: "snap-demo",
+      snapshotRef: `snap-${found.membershipId}`,
       standingObserved: found.status,
     };
   }
@@ -164,6 +123,7 @@ export class FakeMembershipAdapter implements MembershipPort {
     membershipId: string,
     unit: { unitCode: string; communityName?: string },
   ): Promise<MembershipOutcome<MembershipRecord>> {
+    void unit.communityName;
     const found = await this.getById(membershipId);
     if (!found) return { ok: false, code: "NOT_FOUND" };
     return this.replace({ ...found, unitCode: unit.unitCode });
@@ -181,7 +141,9 @@ export class FakeMembershipAdapter implements MembershipPort {
 
   async markDelinquent(
     membershipId: string,
+    _reason: TransitionReason,
   ): Promise<MembershipOutcome<MembershipRecord>> {
+    void _reason;
     return this.rewrite(membershipId, "DELINQUENT", ["ACTIVE"]);
   }
 
@@ -193,7 +155,9 @@ export class FakeMembershipAdapter implements MembershipPort {
 
   async suspend(
     membershipId: string,
+    _reason: TransitionReason,
   ): Promise<MembershipOutcome<MembershipRecord>> {
+    void _reason;
     return this.rewrite(membershipId, "SUSPENDED", ["ACTIVE", "DELINQUENT"]);
   }
 
@@ -205,7 +169,9 @@ export class FakeMembershipAdapter implements MembershipPort {
 
   async terminate(
     membershipId: string,
+    _reason: TransitionReason,
   ): Promise<MembershipOutcome<MembershipRecord>> {
+    void _reason;
     const found = await this.getById(membershipId);
     if (!found) return { ok: false, code: "NOT_FOUND" };
     if (found.status === "TERMINATED") return { ok: false, code: "TERMINAL" };
@@ -233,10 +199,12 @@ export class FakeMembershipAdapter implements MembershipPort {
   private async replace(
     record: MembershipRecord,
   ): Promise<MembershipOutcome<MembershipRecord>> {
-    const index = this.records.findIndex(
+    const db = getFakeDb();
+    const index = db.memberships.findIndex(
       (r) => r.membershipId === record.membershipId,
     );
-    this.records[index] = record;
+    db.memberships[index] = record;
+    saveFakeDb();
     return { ok: true, value: record };
   }
 }

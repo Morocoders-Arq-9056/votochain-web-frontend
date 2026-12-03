@@ -1,0 +1,17 @@
+[
+  {
+    "voteId": "demo",
+    "proposalId": "prop-001",
+    "voterAddress": "0x0000000000000000000000000000000000000000",
+    "choice": "SI",
+    "status": "CONFIRMED",
+    "txHash": "0x9f3a7c21b8e4d5f6a2c9b0d1e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f"
+  },
+  {
+    "voteId": "v-demo-fallido",
+    "proposalId": "fallido",
+    "voterAddress": "0x0000000000000000000000000000000000000000",
+    "choice": "SI",
+    "status": "FAILED"
+  }
+]

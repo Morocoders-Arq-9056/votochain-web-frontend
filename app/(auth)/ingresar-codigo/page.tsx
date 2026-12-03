@@ -5,7 +5,7 @@ import { ENTER_CODE_LOADING } from "@/lib/ui/copy";
 export default function EnterCodePage({
   searchParams,
 }: {
-  searchParams: Promise<{ purpose?: string; email?: string }>;
+  searchParams: Promise<{ purpose?: string; email?: string; proposal?: string }>;
 }) {
   return (
     <Suspense

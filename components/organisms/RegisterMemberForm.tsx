@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/atoms/Button";
 import { FormField } from "@/components/molecules/FormField";
 import {
+  MEMBER_PERSON_HINT,
   MEMBER_PERSON_LABEL,
   MEMBER_REGISTER_SUBMIT,
   MEMBER_UNIT_LABEL,
@@ -35,12 +36,15 @@ export function RegisterMemberForm({
       className="flex w-full flex-col gap-[var(--spacing-form-gap-auth)]"
       noValidate
     >
-      <FormField
-        id="persona"
-        label={MEMBER_PERSON_LABEL}
-        value={personId}
-        onChange={setPersonId}
-      />
+        <div className="flex w-full flex-col gap-1">
+          <FormField
+            id="persona"
+            label={MEMBER_PERSON_LABEL}
+            value={personId}
+            onChange={setPersonId}
+          />
+          <p className="text-xs text-text-secondary">{MEMBER_PERSON_HINT}</p>
+        </div>
       <FormField
         id="unidad-registro"
         label={MEMBER_UNIT_LABEL}

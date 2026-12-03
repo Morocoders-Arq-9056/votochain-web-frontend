@@ -5,7 +5,17 @@ import { Badge } from "@/components/atoms/Badge";
 import { SearchBar } from "@/components/molecules/SearchBar";
 import { Select } from "@/components/atoms/Select";
 import type { ManagedUser } from "@/lib/domain/membership/managed-user.vo";
-import { USERS_VIEW_PROFILE } from "@/lib/ui/copy";
+import {
+  USERS_ACTION_GRANT_ADMIN,
+  USERS_ACTION_REINSTATE,
+  USERS_ACTION_REVOKE_ADMIN,
+  USERS_ACTION_SUSPEND,
+  USERS_ROLE_ADMIN_LABEL,
+  USERS_ROLE_MEMBER_LABEL,
+  USERS_VIEW_PROFILE,
+} from "@/lib/ui/copy";
+
+export type UserRowAction = "grantAdmin" | "revokeAdmin" | "suspend" | "reinstate";
 
 type UsersPanelProps = {
   query: string;
@@ -13,10 +23,12 @@ type UsersPanelProps = {
   standing: string;
   users: ManagedUser[];
   total: number;
+  pendingAction: string | null;
   onQuery: (q: string) => void;
   onRole: (r: string) => void;
   onStanding: (s: string) => void;
   onOpen: (id: string) => void;
+  onAction: (id: string, action: UserRowAction) => void;
   searchLabel: string;
   roleLabel: string;
   standingLabel: string;
@@ -28,10 +40,12 @@ export function UsersPanel({
   standing,
   users,
   total,
+  pendingAction,
   onQuery,
   onRole,
   onStanding,
   onOpen,
+  onAction,
   searchLabel,
   roleLabel,
   standingLabel,
@@ -62,9 +76,31 @@ export function UsersPanel({
             <p className="text-base font-semibold text-text-primary">{u.name}</p>
             <p className="text-sm text-text-secondary">{u.email}</p>
             <Badge tone={u.standing === "ACTIVE" ? "success" : "danger"}>{u.standing}</Badge>
-            <Button type="button" variant="secondary" onClick={() => onOpen(u.id)}>
-              {USERS_VIEW_PROFILE}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                loading={pendingAction === `${u.id}:role`}
+                onClick={() =>
+                  onAction(u.id, u.role === "ADMIN" ? "revokeAdmin" : "grantAdmin")
+                }
+              >
+                {u.role === "ADMIN" ? USERS_ACTION_REVOKE_ADMIN : USERS_ACTION_GRANT_ADMIN}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                loading={pendingAction === `${u.id}:standing`}
+                onClick={() =>
+                  onAction(u.id, u.standing === "ACTIVE" ? "suspend" : "reinstate")
+                }
+              >
+                {u.standing === "ACTIVE" ? USERS_ACTION_SUSPEND : USERS_ACTION_REINSTATE}
+              </Button>
+              <Button type="button" variant="ghost" onClick={() => onOpen(u.id)}>
+                {USERS_VIEW_PROFILE}
+              </Button>
+            </div>
           </article>
         ))}
       </div>
@@ -89,13 +125,35 @@ export function UsersPanel({
                   <Badge tone={u.standing === "ACTIVE" ? "success" : "danger"}>{u.standing}</Badge>
                 </td>
                 <td className="px-4 py-3 text-sm text-text-secondary">
-                  {u.role === "ADMIN" ? "Administrador" : "Miembro"}
+                  {u.role === "ADMIN" ? USERS_ROLE_ADMIN_LABEL : USERS_ROLE_MEMBER_LABEL}
                 </td>
                 <td className="px-4 py-3 text-sm text-text-secondary">12/02/2026 09:10 PET (UTC−5)</td>
                 <td className="px-4 py-3">
-                  <Button type="button" variant="secondary" onClick={() => onOpen(u.id)}>
-                    {USERS_VIEW_PROFILE}
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      loading={pendingAction === `${u.id}:role`}
+                      onClick={() =>
+                        onAction(u.id, u.role === "ADMIN" ? "revokeAdmin" : "grantAdmin")
+                      }
+                    >
+                      {u.role === "ADMIN" ? USERS_ACTION_REVOKE_ADMIN : USERS_ACTION_GRANT_ADMIN}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      loading={pendingAction === `${u.id}:standing`}
+                      onClick={() =>
+                        onAction(u.id, u.standing === "ACTIVE" ? "suspend" : "reinstate")
+                      }
+                    >
+                      {u.standing === "ACTIVE" ? USERS_ACTION_SUSPEND : USERS_ACTION_REINSTATE}
+                    </Button>
+                    <Button type="button" variant="ghost" onClick={() => onOpen(u.id)}>
+                      {USERS_VIEW_PROFILE}
+                    </Button>
+                  </div>
                 </td>
               </tr>
             ))}

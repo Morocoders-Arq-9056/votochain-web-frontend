@@ -123,6 +123,7 @@ describe("HttpProposalAdapter.list/getById", () => {
 describe("toProposalErrorCode", () => {
   it("mapea 404/red a códigos de dominio", () => {
     expect(toProposalErrorCode(404)).toBe("NOT_FOUND");
+    expect(toProposalErrorCode(403)).toBe("NOT_ALLOWED");
     expect(toProposalErrorCode(0)).toBe("UNAVAILABLE");
     expect(toProposalErrorCode(500)).toBe("UNAVAILABLE");
   });

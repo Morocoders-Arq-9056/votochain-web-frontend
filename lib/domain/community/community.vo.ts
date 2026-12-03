@@ -26,3 +26,14 @@ export const CommunityStandingAnswerSchema = z.object({
 export type CommunityStandingAnswer = z.infer<
   typeof CommunityStandingAnswerSchema
 >;
+
+/**
+ * Resumen de comunidad para selectores (UC10). Solo identidad y estado:
+ * el detalle vive en el backend.
+ */
+export const CommunitySummarySchema = z.object({
+  communityId: z.string().min(1),
+  standing: CommunityStandingSchema,
+});
+
+export type CommunitySummary = z.infer<typeof CommunitySummarySchema>;

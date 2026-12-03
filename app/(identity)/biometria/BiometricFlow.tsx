@@ -14,7 +14,7 @@ import {
 } from "@/lib/ui/copy";
 import { routes } from "@/lib/ui/routes";
 
-export function BiometricFlow() {
+export function BiometricFlow({ proposal }: { proposal?: string }) {
   const router = useRouter();
   const [captured, setCaptured] = useState(false);
   const [processing, setProcessing] = useState(false);
@@ -42,7 +42,7 @@ export function BiometricFlow() {
           setCaptured(true);
         }}
         onRetry={() => setCaptured(false)}
-        onContinue={() => router.push(routes.pruebaDeVida())}
+        onContinue={() => router.push(routes.pruebaDeVida({ proposal }))}
         />
       </div>
     </IdentityTemplate>

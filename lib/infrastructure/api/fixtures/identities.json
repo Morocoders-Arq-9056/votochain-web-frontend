@@ -1,0 +1,23 @@
+[
+  {
+    "personId": "persona-demo",
+    "documentRef": "doc-demo",
+    "verdict": "MATCH",
+    "examinationId": "ex-fake-1",
+    "examinationStanding": "CONCLUDED"
+  },
+  {
+    "personId": "persona-observadora",
+    "documentRef": "doc-obs",
+    "verdict": "MATCH",
+    "examinationId": "ex-fake-2",
+    "examinationStanding": "CONCLUDED"
+  },
+  {
+    "personId": "persona-morosa",
+    "documentRef": "doc-moroso",
+    "verdict": "MATCH",
+    "examinationId": "ex-fake-3",
+    "examinationStanding": "CONCLUDED"
+  }
+]

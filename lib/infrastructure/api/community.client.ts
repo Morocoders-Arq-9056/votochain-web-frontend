@@ -2,8 +2,11 @@ import { ApiError, apiFetch } from "@/lib/infrastructure/api-client";
 import type { CommunityPort } from "@/lib/domain/community/ports";
 import {
   CommunityStandingAnswerSchema,
+  CommunitySummarySchema,
   type CommunityStandingAnswer,
+  type CommunitySummary,
 } from "@/lib/domain/community/community.vo";
+import { z } from "zod";
 
 export class HttpCommunityAdapter implements CommunityPort {
   async standing(
@@ -19,6 +22,17 @@ export class HttpCommunityAdapter implements CommunityPort {
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) return null;
       return null;
+    }
+  }
+
+  async list(): Promise<CommunitySummary[]> {
+    try {
+      const dto = await apiFetch<unknown>("/communities");
+      const parsed = z.array(CommunitySummarySchema).safeParse(dto);
+      if (!parsed.success) return [];
+      return parsed.data;
+    } catch {
+      return [];
     }
   }
 }

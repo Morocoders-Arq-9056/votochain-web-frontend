@@ -5,7 +5,7 @@ import { ENTER_CODE_LOADING } from "@/lib/ui/copy";
 export default function DocumentResultPage({
   searchParams,
 }: {
-  searchParams: Promise<{ documentRef?: string }>;
+  searchParams: Promise<{ documentRef?: string; proposal?: string }>;
 }) {
   return (
     <Suspense

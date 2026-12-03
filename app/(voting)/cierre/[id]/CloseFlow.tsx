@@ -7,22 +7,18 @@ import { TallyAuditPanel } from "@/components/organisms/TallyAuditPanel";
 import { CloseProposalDialog } from "@/components/organisms/CloseProposalDialog";
 import type { TallyResult } from "@/lib/domain/voting/tally.vo";
 import {
-  NAV_ADMIN_COMMUNITY,
-  NAV_ADMIN_PADRON,
-  NAV_ADMIN_PANEL,
-  NAV_ADMIN_PROPOSALS,
   TALLY_CLOSED,
   TALLY_TITLE,
 } from "@/lib/ui/copy";
-import { routes } from "@/lib/ui/routes";
 import { closeProposal } from "./actions";
 
 type CloseFlowProps = {
   proposalId: string;
   initialTally: TallyResult;
+  sidebarItems: { href: string; label: string; active?: boolean }[];
 };
 
-export function CloseFlow({ proposalId, initialTally }: CloseFlowProps) {
+export function CloseFlow({ proposalId, initialTally, sidebarItems }: CloseFlowProps) {
   const [step, setStep] = useState<"STEP_1" | "STEP_2" | "CLOSED">("STEP_1");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,12 +30,7 @@ export function CloseFlow({ proposalId, initialTally }: CloseFlowProps) {
       title={TALLY_TITLE}
       subtitle={initialTally.proposalTitle}
       sidebarLabel="Administrador"
-      sidebarItems={[
-        { href: routes.home(), label: NAV_ADMIN_PANEL },
-        { href: routes.padron(), label: NAV_ADMIN_PADRON },
-        { href: routes.propuesta("demo"), label: NAV_ADMIN_PROPOSALS },
-        { href: routes.cierre("demo"), label: NAV_ADMIN_COMMUNITY, active: true },
-      ]}
+      sidebarItems={sidebarItems}
       actorLine="Condominio Los Olivos · Rosa Salazar"
     >
       {notice && (

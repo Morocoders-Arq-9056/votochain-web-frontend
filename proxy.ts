@@ -27,9 +27,11 @@ export const config = {
     "/cuenta",
     "/cambiar-correo",
     "/usuarios",
+    "/usuarios/:path*",
     "/biometria",
     "/prueba-de-vida",
     "/mi-verificacion",
+    "/propuestas",
     "/cierre/:path*",
   ],
 };

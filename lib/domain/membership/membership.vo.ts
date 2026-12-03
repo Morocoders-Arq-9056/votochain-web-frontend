@@ -63,6 +63,7 @@ export type TransitionReason = z.infer<typeof TransitionReasonSchema>;
 export type MembershipErrorCode =
   | "NOT_FOUND"
   | "ALREADY_MEMBER"
+  | "NOT_ALLOWED"
   | "ILLEGAL_TRANSITION"
   | "ROLE_REQUIRES_ACTIVE"
   | "COMMUNITY_CLOSED"
