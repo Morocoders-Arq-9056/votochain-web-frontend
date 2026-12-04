@@ -15,6 +15,8 @@ export async function submitDocument(input: {
   backName?: string;
   selfieName?: string;
 }) {
+  // El formulario solo pide anverso+reverso: la selfie la toma la prueba
+  // de vida. Se envía el nombre por defecto para no romper el contrato.
   const upload = {
     documentType: input.documentType,
     frontName: input.frontName ?? "anverso.jpg",

@@ -67,7 +67,7 @@ afterEach(() => {
 describe("fake seed merge", () => {
   it("añade prop-003 sin tocar los datos del usuario", async () => {
     const { getFakeDb } = await import("./fake-db");
-    const db = getFakeDb();
+    const db = await getFakeDb();
     expect(db.proposals.map((p) => p.proposalId)).toContain("prop-003");
     // Lo del usuario intacto: su cuenta y su voto siguen ahí.
     expect(db.users.map((u) => u.email)).toContain("mio@example.pe");

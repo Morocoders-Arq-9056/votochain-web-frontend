@@ -36,7 +36,7 @@ export class FakeIdentityAdapter implements IdentityPort {
         ? (input.upload as { frontName: string }).frontName
         : "anverso.jpg";
     const verdict = this.judgeByName(frontName);
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const stored = db.identities.find((i) => i.personId === input.personId);
     if (stored) {
       stored.verdict = verdict;
@@ -51,7 +51,7 @@ export class FakeIdentityAdapter implements IdentityPort {
         examinationStanding: "CONCLUDED",
       });
     }
-    saveFakeDb();
+    await saveFakeDb();
     return { verdict };
   }
 
@@ -61,7 +61,7 @@ export class FakeIdentityAdapter implements IdentityPort {
   }): Promise<{ verdict: DocumentVerdict }> {
     if (this.caso === "nocuincide") return { verdict: "MISMATCH" };
     if (this.caso === "revision") return { verdict: "UNDER_REVIEW" };
-    const stored = getFakeDb().identities.find((i) => i.personId === input.personId);
+    const stored = (await getFakeDb()).identities.find((i) => i.personId === input.personId);
     return { verdict: stored?.verdict ?? "MATCH" };
   }
 
@@ -88,7 +88,7 @@ export class FakeIdentityAdapter implements IdentityPort {
         standing: "OPEN",
       };
     }
-    const stored = getFakeDb().identities.find(
+    const stored = (await getFakeDb()).identities.find(
       (i) => i.personId === input.personId,
     );
     if (!stored) return null;
@@ -106,14 +106,14 @@ export class FakeIdentityAdapter implements IdentityPort {
     if (this.caso === "fallida") {
       throw new Error("reexamen no disponible");
     }
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const stored = db.identities.find((i) => i.examinationId === input.examinationId);
     const examinationId = newMockId("ex");
     if (stored) {
       stored.examinationId = examinationId;
       stored.verdict = "MATCH";
       stored.examinationStanding = "CONCLUDED";
-      saveFakeDb();
+      await saveFakeDb();
     }
     return { examinationId, verdict: "MATCH" };
   }

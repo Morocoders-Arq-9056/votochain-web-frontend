@@ -18,7 +18,9 @@ import {
   LIVENESS_DESCRIPTION,
   LIVENESS_DNI_LABEL,
   LIVENESS_LOOK,
+  LIVENESS_BACK_TO_DOCUMENT,
   LIVENESS_NOT_VERIFIED,
+  LIVENESS_NO_DNI,
   LIVENESS_SELFIE_LABEL,
   LIVENESS_SUMMARY_DETAIL,
   LIVENESS_SUMMARY_TITLE,
@@ -134,7 +136,20 @@ export function LivenessFlow({ proposal }: { proposal?: string }) {
                       />
                     </span>
                   ) : (
-                    <p className="text-sm text-text-secondary">—</p>
+                    <>
+                      <p role="note" className="text-sm text-text-secondary">
+                        {LIVENESS_NO_DNI}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() =>
+                          router.push(routes.documento(proposal ? { proposal } : undefined))
+                        }
+                      >
+                        {LIVENESS_BACK_TO_DOCUMENT}
+                      </Button>
+                    </>
                   )}
                 </figure>
                 <figure className="flex flex-col gap-1">

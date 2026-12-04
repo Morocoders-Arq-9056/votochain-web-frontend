@@ -11,7 +11,7 @@ import type { VoterReceipt } from "@/lib/domain/voting/voter-receipt.vo";
  */
 export class FakeVotingDeliveryAdapter implements VoteDeliveryPort {
   async castVote(command: CastVoteCommand): Promise<VoterReceipt> {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const existing = db.receipts.find((r) => r.voteId === command.authorizationId);
     if (existing) return existing;
 
@@ -28,7 +28,7 @@ export class FakeVotingDeliveryAdapter implements VoteDeliveryPort {
       txHash: randomTxHash(),
     };
     db.receipts.push(receipt);
-    saveFakeDb();
+    await saveFakeDb();
     return receipt;
   }
 
@@ -36,7 +36,7 @@ export class FakeVotingDeliveryAdapter implements VoteDeliveryPort {
     proposalId: string,
     voterAddress?: string,
   ): Promise<VoterReceipt | null> {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     return (
       db.receipts.find(
         (r) =>
@@ -47,7 +47,7 @@ export class FakeVotingDeliveryAdapter implements VoteDeliveryPort {
   }
 
   async getReceiptById(voteId: string): Promise<VoterReceipt | null> {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     return db.receipts.find((r) => r.voteId === voteId) ?? null;
   }
 }

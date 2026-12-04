@@ -1,11 +1,12 @@
-// MOCK-ONLY: único archivo del repo con permiso para usar `localStorage` y
-// el disco local. Solo se usa cuando `USE_MOCK_API=true` (prototipo sin
-// backend). Nunca guarda sesión ni secretos: la sesión real vive en cookie
+// MOCK-ONLY: único archivo del repo con permiso para usar `localStorage`.
+// Solo se usa cuando `USE_MOCK_API=true` (prototipo sin backend).
+// Nunca guarda sesión ni secretos: la sesión real vive en cookie
 // `httpOnly`.
-// Persistencia por capas: memoria del proceso (rápido) + archivo
-// `.mock-db.json` en la raíz (sobrevive a rebuilds y reinicios de `pnpm dev`)
-// + `localStorage` en navegador (respaldo de tests/jsdom). Ningún cliente
-// del frontend lee fakes directo: todo pasa por server actions.
+// Persistencia por capas: memoria del proceso (rápido) + backend
+// seleccionable (`file` en dev con `.mock-db.json`, `redis` en Vercel con
+// Upstash/Vercel KV compartido) + `localStorage` en navegador (respaldo de
+// tests/jsdom). Ningún cliente del frontend lee fakes directo: todo pasa
+// por server actions. Ver `mock-store.ts` para el detalle de cada backend.
 import type { CommunityStandingAnswer } from "@/lib/domain/community/community.vo";
 import type { ConsentScope, ConsentState } from "@/lib/domain/consent/consent.vo";
 import type { ErasureStandingAnswer } from "@/lib/domain/consent/erasure.vo";
@@ -26,6 +27,13 @@ import proposalsSeed from "@/lib/infrastructure/api/fixtures/proposals.json";
 import receiptsSeed from "@/lib/infrastructure/api/fixtures/receipts.json";
 import tallyBasesSeed from "@/lib/infrastructure/api/fixtures/tally-bases.json";
 import usersSeed from "@/lib/infrastructure/api/fixtures/users.json";
+import {
+  loadFromFile,
+  loadFromRedis,
+  resolveMockBackend,
+  saveToFile,
+  saveToRedis,
+} from "@/lib/infrastructure/api/mock-store";
 
 export interface FakeUser {
   userId: string;
@@ -94,51 +102,7 @@ export interface FakeDbShape {
 
 const STORAGE_KEY = "votochain:mock-db:v3";
 
-function isBuildPhase(): boolean {
-  return (
-    typeof process !== "undefined" &&
-    (process.env.NEXT_PHASE === "phase-production-build" ||
-      process.env.VITEST === "true" ||
-      process.env.VITEST === "1")
-  );
-}
-
-type NodeDeps = {
-  fs: typeof import("node:fs");
-  path: typeof import("node:path");
-};
-
-/**
- * Carga perezosa de `node:fs`/`node:path` solo en servidor. Este módulo
- * nunca entra al bundle cliente (ningún componente lo importa directo),
- * así que el `require` jamás se ejecuta en el navegador.
- */
-function nodeDeps(): NodeDeps | null {
-  if (typeof window !== "undefined") return null;
-  if (typeof process === "undefined") return null;
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const fs = require("node:fs") as typeof import("node:fs");
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const path = require("node:path") as typeof import("node:path");
-    return { fs, path };
-  } catch {
-    return null;
-  }
-}
-
-/** Ruta del archivo-disco. `null` = no persistir (tests, build, navegador). */
-function dbFilePath(): string | null {
-  const deps = nodeDeps();
-  if (!deps || isBuildPhase()) return null;
-  const dir = process.env.MOCK_DB_DIR ?? process.cwd();
-  return deps.path.join(
-    /*turbopackIgnore: true*/ dir,
-    process.env.MOCK_DB_FILE ?? ".mock-db.json",
-  );
-}
-
-function isValidDb(value: unknown): value is FakeDbShape {
+export function isValidDb(value: unknown): value is FakeDbShape {
   const db = value as FakeDbShape | null;
   const version = db?.version as number | undefined;
   return (
@@ -212,38 +176,6 @@ function mergeSeed(db: FakeDbShape): FakeDbShape {
   };
 }
 
-function readFileDb(): FakeDbShape | null {
-  const file = dbFilePath();
-  if (!file) return null;
-  const deps = nodeDeps();
-  if (!deps) return null;
-  try {
-    const raw = deps.fs.readFileSync(/*turbopackIgnore: true*/ file, "utf8");
-    const parsed: unknown = JSON.parse(raw);
-    return isValidDb(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Escritura atómica (tmp + rename) para no corromper si el proceso muere. */
-function writeFileDb(db: FakeDbShape): void {
-  const file = dbFilePath();
-  if (!file) return;
-  const deps = nodeDeps();
-  if (!deps) return;
-  try {
-    deps.fs.mkdirSync(/*turbopackIgnore: true*/ deps.path.dirname(file), {
-      recursive: true,
-    });
-    const tmp = `${file}.${process.pid}.tmp`;
-    deps.fs.writeFileSync(/*turbopackIgnore: true*/ tmp, JSON.stringify(db, null, 2), "utf8");
-    deps.fs.renameSync(/*turbopackIgnore: true*/ tmp, /*turbopackIgnore: true*/ file);
-  } catch {
-    // Disco no escribible: el mock sigue funcionando en memoria.
-  }
-}
-
 function deepClone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
@@ -302,17 +234,22 @@ function readBrowser(): FakeDbShape | null {
 }
 
 /** Devuelve el singleton mutable compartido por todos los `*.fake.ts`. */
-export function getFakeDb(): FakeDbShape {
+export async function getFakeDb(): Promise<FakeDbShape> {
   if (memory) return memory;
-  const loaded = readFileDb() ?? readBrowser() ?? seedDb();
-  memory = migrateDb(loaded);
-  // Si el archivo no existía (o migró), el estado queda persistido.
-  writeFileDb(memory);
+  let loaded: FakeDbShape | null = null;
+  if (resolveMockBackend() === "redis") {
+    loaded = (await loadFromRedis()) ?? loadFromFile() ?? readBrowser();
+  } else {
+    loaded = loadFromFile() ?? readBrowser();
+  }
+  memory = migrateDb(loaded ?? seedDb());
+  // Si el store estaba vacío (o migró), el estado queda persistido.
+  await saveFakeDb();
   return memory;
 }
 
-/** Persiste en memoria + disco (servidor) o `localStorage` (navegador). */
-export function saveFakeDb(): void {
+/** Persiste en memoria + backend activo (servidor) o `localStorage` (navegador). */
+export async function saveFakeDb(): Promise<void> {
   if (!memory) return;
   if (isBrowser()) {
     try {
@@ -322,13 +259,19 @@ export function saveFakeDb(): void {
     }
     return;
   }
-  writeFileDb(memory);
+  saveToFile(memory);
+  if (resolveMockBackend() === "redis") {
+    await saveToRedis(memory);
+  }
 }
 
-/** Restaura el seed de los fixtures JSON (memoria + disco + navegador). */
-export function resetFakeDb(): FakeDbShape {
+/** Restaura el seed de los fixtures JSON (memoria + backend + navegador). */
+export async function resetFakeDb(): Promise<FakeDbShape> {
   memory = seedDb();
-  writeFileDb(memory);
+  saveToFile(memory);
+  if (resolveMockBackend() === "redis") {
+    await saveToRedis(memory);
+  }
   if (isBrowser()) {
     try {
       window.localStorage.removeItem(STORAGE_KEY);
@@ -336,6 +279,17 @@ export function resetFakeDb(): FakeDbShape {
       // Sin almacenamiento: nada que limpiar.
     }
   }
+  return memory;
+}
+
+/** Solo tests sync/file: expone la memoria ya cargada sin I/O. */
+export function peekFakeDb(): FakeDbShape | null {
+  return memory;
+}
+
+/** Solo tests: fija la memoria sin tocar disco ni red. */
+export function seedMemoryForTests(): FakeDbShape {
+  memory = seedDb();
   return memory;
 }
 

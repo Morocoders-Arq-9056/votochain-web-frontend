@@ -7,9 +7,9 @@ import { FakeManagedUsersAdapter } from "./membership.fake";
 import { FakeProposalAdapter } from "./proposal.fake";
 import { FakeTallyAdapter } from "./tally.fake";
 
-beforeEach(() => {
-  resetFakeDb();
-});
+beforeEach(async () => {
+  await resetFakeDb();
+});;
 
 /**
  * Coherencia del mock: los puertos comparten el store, así que lo creado

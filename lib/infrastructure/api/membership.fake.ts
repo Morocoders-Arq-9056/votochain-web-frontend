@@ -18,7 +18,7 @@ import type {
  */
 export class FakeManagedUsersAdapter implements ManagedUsersPort {
   async list(query: string, role: string, standing: string): Promise<ManagedUserList> {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const q = query.trim().toLowerCase();
     const items = db.managedUsers.filter(
       (u) =>
@@ -32,14 +32,14 @@ export class FakeManagedUsersAdapter implements ManagedUsersPort {
   }
 
   async applyAction(userId: string, action: MembershipAction): Promise<{ ok: boolean }> {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const user = db.managedUsers.find((u) => u.id === userId);
     if (!user) return { ok: false };
     if (action === "GRANT_ADMIN") user.role = "ADMIN";
     if (action === "REVOKE_ADMIN") user.role = "VOTER";
     if (action === "SUSPEND") user.standing = "SUSPENDED";
     if (action === "REINSTATE") user.standing = "ACTIVE";
-    saveFakeDb();
+    await saveFakeDb();
     return { ok: true };
   }
 }
@@ -57,23 +57,23 @@ export class FakeMembershipAdapter implements MembershipPort {
    * (quórum) de pendientes; el agregado juzga cada transición.
    */
   async roster(communityId: string): Promise<MembershipRecord[]> {
-    return getFakeDb().memberships.filter(
+    return (await getFakeDb()).memberships.filter(
       (r) => r.communityId === communityId,
     );
   }
 
   async membershipsByPerson(personId: string): Promise<MembershipRecord[]> {
-    return getFakeDb().memberships.filter((r) => r.personId === personId);
+    return (await getFakeDb()).memberships.filter((r) => r.personId === personId);
   }
 
   async getById(membershipId: string): Promise<MembershipRecord | null> {
-    return getFakeDb().memberships.find((r) => r.membershipId === membershipId) ?? null;
+    return (await getFakeDb()).memberships.find((r) => r.membershipId === membershipId) ?? null;
   }
 
   async register(
     command: RegisterMembership,
   ): Promise<MembershipOutcome<MembershipRecord>> {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const dupe = db.memberships.find(
       (r) => r.personId === command.personId && r.communityId === command.communityId,
     );
@@ -88,7 +88,7 @@ export class FakeMembershipAdapter implements MembershipPort {
       lastVerdict: null,
     };
     db.memberships.push(record);
-    saveFakeDb();
+    await saveFakeDb();
     return { ok: true, value: record };
   }
 
@@ -96,7 +96,7 @@ export class FakeMembershipAdapter implements MembershipPort {
     personId: string;
     communityId: string;
   }): Promise<EligibilityAnswer> {
-    const found = getFakeDb().memberships.find(
+    const found = (await getFakeDb()).memberships.find(
       (r) => r.personId === input.personId && r.communityId === input.communityId,
     );
     if (!found || found.status !== "ACTIVE") {
@@ -199,12 +199,12 @@ export class FakeMembershipAdapter implements MembershipPort {
   private async replace(
     record: MembershipRecord,
   ): Promise<MembershipOutcome<MembershipRecord>> {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const index = db.memberships.findIndex(
       (r) => r.membershipId === record.membershipId,
     );
     db.memberships[index] = record;
-    saveFakeDb();
+    await saveFakeDb();
     return { ok: true, value: record };
   }
 }

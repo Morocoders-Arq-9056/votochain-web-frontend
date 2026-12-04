@@ -337,7 +337,6 @@ export const DOCUMENT_NOTICE_DETAIL =
 export const DOCUMENT_TYPE_LABEL = "Tipo de documento";
 export const DOCUMENT_FRONT_TITLE = "Anverso del documento";
 export const DOCUMENT_BACK_TITLE = "Reverso del documento";
-export const DOCUMENT_SELFIE_TITLE = "Foto de su rostro";
 export const DOCUMENT_UPLOAD = "Subir foto";
 export const DOCUMENT_SUBMIT = "Enviar documentos";
 export const DOCUMENT_NAME_HINT =
@@ -419,7 +418,10 @@ export const LIVENESS_START = "Iniciar verificación";
 export const LIVENESS_CONTINUE = "Continuar";
 export const LIVENESS_CAPTURE = "Capturar selfie";
 export const LIVENESS_RETAKE = "Repetir captura";
-export const LIVENESS_UPLOAD_FALLBACK = "Subir foto en su lugar";
+export const LIVENESS_REQUESTING_CAMERA = "Solicitando acceso a su cámara…";
+export const LIVENESS_RETRY_CAMERA = "Reintentar cámara";
+export const LIVENESS_CAMERA_UNSUPPORTED =
+  "Su navegador no permite usar la cámara aquí. Abra con localhost o HTTPS.";
 export const LIVENESS_CAMERA_DENIED =
   "No pudimos acceder a su cámara. Revise el permiso del navegador o suba una foto.";
 export const LIVENESS_SUMMARY_TITLE = "Revise su verificación";
@@ -428,6 +430,9 @@ export const LIVENESS_SUMMARY_DETAIL =
 export const LIVENESS_DNI_LABEL = "Documento (recorte)";
 export const LIVENESS_SELFIE_LABEL = "Prueba de vida (captura)";
 export const LIVENESS_CONFIRM_SUMMARY = "Confirmar y continuar";
+export const LIVENESS_NO_DNI =
+  "Aún no tenemos su documento. Súbalo para comparar con su captura.";
+export const LIVENESS_BACK_TO_DOCUMENT = "Volver al documento";
 
 export const VERIFICATION_STATUS_TITLE = "Su verificación";
 export const VERIFICATION_ACTIVE_TITLE = "Su referencia está activa";

@@ -52,7 +52,7 @@ export async function ExplorerContent({
     .catch(() => ANONYMOUS_ROLES);
 
   const receipt =
-    getFakeDb().receipts.find((r) => r.txHash === hash) ?? null;
+    (await getFakeDb()).receipts.find((r) => r.txHash === hash) ?? null;
   if (!receipt) {
     return (
       <IdentityTemplate

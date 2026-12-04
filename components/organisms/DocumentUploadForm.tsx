@@ -5,7 +5,7 @@ import { Button } from "@/components/atoms/Button";
 import { ConsentCheckbox } from "@/components/atoms/ConsentCheckbox";
 import { Select } from "@/components/atoms/Select";
 import { Notice } from "@/components/molecules/Notice";
-import { setDniPreview } from "@/lib/ui/capture-tray";
+import { setDniPreview, downscaleToDataUrl } from "@/lib/ui/capture-tray";
 import type { DocumentType } from "@/lib/domain/identity/document.vo";
 import {
   DOCUMENT_BACK_TITLE,
@@ -15,7 +15,6 @@ import {
   DOCUMENT_NOTICE_DETAIL,
   DOCUMENT_NOTICE_TITLE,
   DOCUMENT_NO_FILE,
-  DOCUMENT_SELFIE_TITLE,
   DOCUMENT_SUBMIT,
   DOCUMENT_TYPE_LABEL,
   DOCUMENT_UPLOAD,
@@ -29,20 +28,14 @@ type DocumentUploadFormProps = {
     consent: boolean;
     frontName: string;
     backName: string;
-    selfieName: string;
   }) => void;
 };
 
-function FileSlot({
-  title,
-  slot,
-  fileName,
-  onPick,
-}: {
+function FileSlot({ title, slot, fileName, onPick }: {
   title: string;
-  slot: "front" | "back" | "selfie";
+  slot: "front" | "back";
   fileName: string | null;
-  onPick: (slot: "front" | "back" | "selfie", file: File) => void;
+  onPick: (slot: "front" | "back", file: File) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   return (
@@ -69,19 +62,21 @@ function FileSlot({
 
 export function DocumentUploadForm({ pending, serverError, onSubmit }: DocumentUploadFormProps) {
   const [documentType, setDocumentType] = useState<DocumentType>("DNI");
-  const [names, setNames] = useState<{ front: string | null; back: string | null; selfie: string | null }>({
+  const [names, setNames] = useState<{ front: string | null; back: string | null }>({
     front: null,
     back: null,
-    selfie: null,
   });
   const [missing, setMissing] = useState(false);
   const [consent, setConsent] = useState(false);
 
-  function pick(slot: "front" | "back" | "selfie", file: File) {
+  function pick(slot: "front" | "back", file: File) {
     setNames((prev) => ({ ...prev, [slot]: file.name }));
     setMissing(false);
     if (slot === "front") {
-      setDniPreview(URL.createObjectURL(file));
+      // Vista previa reducida para el resumen (sobrevive a recargas).
+      void downscaleToDataUrl(file).then((url) => {
+        if (url) setDniPreview(url);
+      });
     }
   }
 
@@ -89,7 +84,7 @@ export function DocumentUploadForm({ pending, serverError, onSubmit }: DocumentU
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (!names.front || !names.back || !names.selfie) {
+        if (!names.front || !names.back) {
           setMissing(true);
           return;
         }
@@ -98,7 +93,6 @@ export function DocumentUploadForm({ pending, serverError, onSubmit }: DocumentU
           consent,
           frontName: names.front,
           backName: names.back,
-          selfieName: names.selfie,
         });
       }}
       className="flex w-full flex-col gap-[var(--spacing-form-gap)]"
@@ -116,10 +110,9 @@ export function DocumentUploadForm({ pending, serverError, onSubmit }: DocumentU
         <option value="CE">Carné de extranjería</option>
         <option value="PASSPORT">Pasaporte</option>
       </Select>
-      <div className="grid w-full grid-cols-1 gap-[var(--spacing-form-gap)] md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid w-full grid-cols-1 gap-[var(--spacing-form-gap)] md:grid-cols-2">
         <FileSlot title={DOCUMENT_FRONT_TITLE} slot="front" fileName={names.front} onPick={pick} />
         <FileSlot title={DOCUMENT_BACK_TITLE} slot="back" fileName={names.back} onPick={pick} />
-        <FileSlot title={DOCUMENT_SELFIE_TITLE} slot="selfie" fileName={names.selfie} onPick={pick} />
       </div>
       <ConsentCheckbox
         id="document-consent"

@@ -37,7 +37,6 @@ export function DocumentFlow({ proposal }: { proposal?: string }) {
                     consent: input.consent,
                     frontName: input.frontName,
                     backName: input.backName,
-                    selfieName: input.selfieName,
                   });
                 router.push(
                   routes.documentoResultado({

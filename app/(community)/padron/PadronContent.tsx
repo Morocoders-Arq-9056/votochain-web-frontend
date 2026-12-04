@@ -98,6 +98,7 @@ export async function PadronContent({
         ownStatus={
           roles.memberships.find((m) => m.communityId === communityId)?.status ?? null
         }
+        canSelfJoin={!roles.isSystemAdmin}
         onRequest={requestOwnMembership}
       />
       {(() => {

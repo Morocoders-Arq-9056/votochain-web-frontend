@@ -10,9 +10,9 @@ import type {
 export class FakeProposalAdapter implements ProposalPort {
   constructor(private readonly _caso?: string) {}
 
-  private seed(overrides: Partial<Proposal>): Proposal {
+  private async seed(overrides: Partial<Proposal>): Promise<Proposal> {
     return {
-      proposalId: `prop-${getFakeDb().proposals.length + 1}`,
+      proposalId: `prop-${(await getFakeDb()).proposals.length + 1}`,
       communityId: "com-01",
       status: "OPEN",
       options: ["SI", "NO", "ABSTENCION"],
@@ -22,26 +22,26 @@ export class FakeProposalAdapter implements ProposalPort {
   }
 
   async draft(command: DraftProposal): Promise<ProposalOutcome<Proposal>> {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const standing = db.communities.find(
       (c) => c.communityId === command.communityId,
     )?.standing;
     if (standing && !standing.acceptsProposals) {
       return { ok: false, code: "COMMUNITY_CLOSED" };
     }
-    const proposal = this.seed({
+    const proposal = await this.seed({
       communityId: command.communityId,
       status: "DRAFT",
       options: command.options,
       quorum: null,
     });
     db.proposals.push(proposal);
-    saveFakeDb();
+    await saveFakeDb();
     return { ok: true, value: proposal };
   }
 
   async open(proposalId: string): Promise<ProposalOutcome<Proposal>> {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const index = db.proposals.findIndex((p) => p.proposalId === proposalId);
     if (index < 0) return { ok: false, code: "NOT_FOUND" };
     const found = db.proposals[index] as Proposal;
@@ -51,7 +51,7 @@ export class FakeProposalAdapter implements ProposalPort {
       quorum: found.quorum ?? { threshold: 0.5, basis: "activos" },
     };
     db.proposals[index] = opened;
-    saveFakeDb();
+    await saveFakeDb();
     return { ok: true, value: opened };
   }
 
@@ -59,7 +59,7 @@ export class FakeProposalAdapter implements ProposalPort {
     communityId: string;
     status?: Proposal["status"];
   }): Promise<Proposal[]> {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     return db.proposals.filter(
       (p) =>
         p.communityId === input.communityId &&
@@ -68,7 +68,7 @@ export class FakeProposalAdapter implements ProposalPort {
   }
 
   async getById(proposalId: string): Promise<Proposal | null> {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     return db.proposals.find((p) => p.proposalId === proposalId) ?? null;
   }
 }

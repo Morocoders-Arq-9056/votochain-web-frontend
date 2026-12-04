@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Button } from "@/components/atoms/Button";
 import {
   LIVENESS_CAMERA_DENIED,
+  LIVENESS_CAMERA_UNSUPPORTED,
   LIVENESS_CAPTURE,
+  LIVENESS_REQUESTING_CAMERA,
   LIVENESS_RETAKE,
-  LIVENESS_UPLOAD_FALLBACK,
+  LIVENESS_RETRY_CAMERA,
 } from "@/lib/ui/copy";
 
 type SelfieCaptureProps = {
@@ -15,46 +17,85 @@ type SelfieCaptureProps = {
   onCapture: (dataUrl: string) => void;
 };
 
+type CameraState = "requesting" | "live" | "denied" | "unsupported";
+
 /**
- * Captura pasiva simulada: muestra la cámara frontal y congela un fotograma
- * en canvas. Nada sale del navegador: solo el dataURL queda en la bandeja
- * de la sesión para la vista resumen. Sin cámara, permite subir una foto.
+ * Captura pasiva simulada: el <video> vive montado desde el inicio y el
+ * stream se adjunta en cuanto ambos existen (elemento + stream). Pide la
+ * cámara al mostrarse, con estado visible, y permite reintentar si el
+ * permiso se deniega. Nada sale del navegador: solo el dataURL queda en
+ * la bandeja de la sesión para la vista resumen.
  */
 export function SelfieCapture({ serverError, onCapture }: SelfieCaptureProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const liveRef = useRef<MediaStream | null>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
-  const [denied, setDenied] = useState(
-    () =>
+  const [camera, setCamera] = useState<CameraState>(() => {
+    if (
       typeof navigator === "undefined" ||
-      !navigator.mediaDevices?.getUserMedia,
-  );
+      !navigator.mediaDevices?.getUserMedia
+    ) {
+      return "unsupported";
+    }
+    return "requesting";
+  });
   const [preview, setPreview] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    let current: MediaStream | null = null;
-    if (denied) return;
-    void navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: "user" }, audio: false })
-      .then((s) => {
-        if (!active) {
-          s.getTracks().forEach((t) => t.stop());
-          return;
-        }
-        current = s;
-        setStream(s);
-        if (videoRef.current) videoRef.current.srcObject = s;
-      })
-      .catch(() => {
-        if (active) setDenied(true);
+  const stopStream = useCallback((s: MediaStream | null) => {
+    if (typeof MediaStream !== "undefined" && s instanceof MediaStream) {
+      s.getTracks().forEach((t) => t.stop());
+    }
+  }, []);
+
+  const requestCamera = useCallback(async () => {
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices?.getUserMedia
+    ) {
+      setCamera("unsupported");
+      return;
+    }
+    setCamera("requesting");
+    try {
+      const next = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user" },
+        audio: false,
       });
+      setStream((previous) => {
+        stopStream(previous);
+        liveRef.current = next;
+        return next;
+      });
+      setCamera("live");
+    } catch {
+      setCamera("denied");
+    }
+  }, [stopStream]);
+
+  useEffect(() => {
+    // Se difiere un tick para pintar primero "Solicitando acceso…": el
+    // permiso del navegador aparece encima de ese estado visible.
+    const timer = setTimeout(() => {
+      void requestCamera();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [requestCamera]);
+
+  // Limpieza al desmontar (ref espejo: el .current puede cambiar).
+  useEffect(() => {
     return () => {
-      active = false;
-      current?.getTracks().forEach((t) => t.stop());
+      stopStream(liveRef.current);
+      liveRef.current = null;
     };
-  }, [denied]);
+  }, [stopStream]);
+
+  // Adjunta el stream cuando el elemento YA existe (siempre montado).
+  useEffect(() => {
+    if (videoRef.current && stream) {
+      videoRef.current.srcObject = stream;
+    }
+  }, [stream, camera]);
 
   function snapshot() {
     const video = videoRef.current;
@@ -69,50 +110,66 @@ export function SelfieCapture({ serverError, onCapture }: SelfieCaptureProps) {
     ctx.drawImage(video, 0, 0, width, height);
     const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
     setPreview(dataUrl);
-    stream?.getTracks().forEach((t) => t.stop());
+    stopStream(stream);
     setStream(null);
+    liveRef.current = null;
     onCapture(dataUrl);
   }
 
   function retake() {
     setPreview(null);
     onCapture("");
-    void navigator.mediaDevices
-      ?.getUserMedia({ video: { facingMode: "user" }, audio: false })
-      .then((s) => {
-        setStream(s);
-        if (videoRef.current) videoRef.current.srcObject = s;
-      })
-      .catch(() => setDenied(true));
+    void requestCamera();
   }
 
   return (
     <div className="flex w-full flex-col gap-3">
-      {!denied && !preview && (
-        <video
-          ref={videoRef}
-          autoPlay
-          playsInline
-          muted
-          className="aspect-[4/3] w-full rounded-card border border-border bg-bg object-cover"
-        />
-      )}
-      {preview && (
-        <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-card border border-border">
-          <Image
-            src={preview}
-            alt=""
-            fill
-            unoptimized
-            className="object-cover"
-          />
+      {camera !== "unsupported" && (
+        <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-card border border-border bg-bg">
+          {!preview && (
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          )}
+          {preview && (
+            <Image
+              src={preview}
+              alt=""
+              fill
+              unoptimized
+              className="object-cover"
+            />
+          )}
+          {camera === "requesting" && !preview && (
+            <span className="absolute inset-0 flex items-center justify-center bg-bg/60 px-4">
+              <span role="status" className="text-center text-sm text-text-secondary">
+                {LIVENESS_REQUESTING_CAMERA}
+              </span>
+            </span>
+          )}
         </span>
       )}
       <canvas ref={canvasRef} className="hidden" aria-hidden />
-      {denied && (
+      {camera === "unsupported" && (
         <p role="alert" className="text-sm text-danger">
-          {LIVENESS_CAMERA_DENIED}
+          {LIVENESS_CAMERA_UNSUPPORTED}
         </p>
+      )}
+      {camera === "denied" && !preview && (
+        <>
+          <p role="alert" className="text-sm text-danger">
+            {LIVENESS_CAMERA_DENIED}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" onClick={() => void requestCamera()}>
+              {LIVENESS_RETRY_CAMERA}
+            </Button>
+          </div>
+        </>
       )}
       {serverError && (
         <p role="alert" className="text-sm text-danger">
@@ -120,36 +177,12 @@ export function SelfieCapture({ serverError, onCapture }: SelfieCaptureProps) {
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        {!preview ? (
-          <>
-            {!denied && (
-              <Button type="button" onClick={snapshot}>
-                {LIVENESS_CAPTURE}
-              </Button>
-            )}
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              aria-label={LIVENESS_UPLOAD_FALLBACK}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                const url = URL.createObjectURL(file);
-                setPreview(url);
-                onCapture(url);
-              }}
-            />
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => fileRef.current?.click()}
-            >
-              {LIVENESS_UPLOAD_FALLBACK}
-            </Button>
-          </>
-        ) : (
+        {camera === "live" && !preview && (
+          <Button type="button" onClick={snapshot}>
+            {LIVENESS_CAPTURE}
+          </Button>
+        )}
+        {preview && (
           <Button type="button" variant="secondary" onClick={retake}>
             {LIVENESS_RETAKE}
           </Button>

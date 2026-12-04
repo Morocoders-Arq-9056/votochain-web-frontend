@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { resetFakeDb } from "./fake-db";
 import { FakeAuthorizationAdapter } from "./authorization.fake";
 
-beforeEach(() => {
-  resetFakeDb();
-});
+beforeEach(async () => {
+  await resetFakeDb();
+});;
 
 describe("FakeAuthorizationAdapter", () => {
   it("sin identidad registrada niega por verificación pendiente", async () => {

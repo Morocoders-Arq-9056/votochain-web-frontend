@@ -21,7 +21,7 @@ export class FakeAuthAdapter implements AuthPort {
   constructor(private readonly caso?: string) {}
 
   async register(command: RegisterCommand): Promise<RegisterOutcome> {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     if (command.email.includes("duplicado")) {
       return { ok: false, code: "DUPLICATE" };
     }
@@ -62,7 +62,7 @@ export class FakeAuthAdapter implements AuthPort {
         standing: "ACTIVE",
       });
     }
-    saveFakeDb();
+    await saveFakeDb();
     return { ok: true, email: command.email, personId };
   }
 
@@ -96,7 +96,7 @@ export class FakeAuthAdapter implements AuthPort {
     ) {
       return { ok: false, code: "OUTSIDE_NOT_LINKED" };
     }
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const stored = db.users.find(
       (u) => u.email.toLowerCase() === command.email.toLowerCase(),
     );
@@ -132,7 +132,7 @@ export class FakeAuthAdapter implements AuthPort {
     if (!command.email.includes("@")) {
       return { ok: false, code: "INVALID_EMAIL" };
     }
-    const db = getFakeDb();
+    const db = await getFakeDb();
     if (
       db.users.some(
         (u) =>
@@ -145,7 +145,7 @@ export class FakeAuthAdapter implements AuthPort {
     const stored = db.users.find((u) => u.userId === command.userId);
     if (stored) {
       stored.email = command.email;
-      saveFakeDb();
+      await saveFakeDb();
     }
     return { ok: true, email: command.email };
   }
@@ -154,7 +154,7 @@ export class FakeAuthAdapter implements AuthPort {
 
   async outsideIdentities(userId: string): Promise<string[]> {
     if (this.caso === "vinculado") return ["auth0"];
-    const db = getFakeDb();
+    const db = await getFakeDb();
     return db.users.find((u) => u.userId === userId)?.outsideLinked ?? [];
   }
 
@@ -168,13 +168,13 @@ export class FakeAuthAdapter implements AuthPort {
     if (this.caso === "vinculado") {
       return { ok: true };
     }
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const stored = db.users.find((u) => u.userId === userId);
     if (!stored || !stored.outsideLinked.includes(provider)) {
       return { ok: false, code: "NOT_LINKED" };
     }
     stored.outsideLinked = stored.outsideLinked.filter((p) => p !== provider);
-    saveFakeDb();
+    await saveFakeDb();
     return { ok: true };
   }
 }

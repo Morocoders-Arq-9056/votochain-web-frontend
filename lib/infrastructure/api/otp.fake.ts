@@ -30,7 +30,7 @@ export class FakeOtpAdapter implements OtpPort {
   constructor(private readonly caso?: string) {}
 
   async request(input: OtpRequest): Promise<OtpChallenge> {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const key = `${identityKey(input)}:${input.purpose}`;
     const code = String(Math.floor(100000 + Math.random() * 900000));
     const now = Date.now();
@@ -45,7 +45,7 @@ export class FakeOtpAdapter implements OtpPort {
     };
     if (existing >= 0) db.otpChallenges[existing] = record;
     else db.otpChallenges.push(record);
-    saveFakeDb();
+    await saveFakeDb();
     return { purpose: input.purpose, expiresInSeconds: 300, attemptsLeft: 5 };
   }
 
@@ -63,7 +63,7 @@ export class FakeOtpAdapter implements OtpPort {
     if (code === "123456" || this.caso === "confirmado") {
       return { ok: true };
     }
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const key = `${identityKey(input)}:${input.purpose}`;
     const challenge = db.otpChallenges.find((c) => c.key === key);
     if (!challenge) return { ok: false, code: "MISMATCH" };
@@ -72,11 +72,11 @@ export class FakeOtpAdapter implements OtpPort {
     if (challenge.attemptsLeft <= 0) return { ok: false, code: "LOCKED" };
     if (code === challenge.code) {
       db.otpChallenges = db.otpChallenges.filter((c) => c.key !== key);
-      saveFakeDb();
+      await saveFakeDb();
       return { ok: true };
     }
     challenge.attemptsLeft -= 1;
-    saveFakeDb();
+    await saveFakeDb();
     if (challenge.attemptsLeft <= 0) return { ok: false, code: "LOCKED" };
     return { ok: false, code: "MISMATCH" };
   }
@@ -97,7 +97,7 @@ export class FakeOtpAdapter implements OtpPort {
     if (this.caso === "desconocido") return { state: "UNKNOWN" };
     if (this.caso === "sin-codigo")
       return { state: "PENDING", hasOpenChallenge: false };
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const key = identityKey(input as OtpRequest);
     const hasOpen = db.otpChallenges.some(
       (c) => c.key.startsWith(key) && Date.now() <= c.expiresAt && !c.invalidated,

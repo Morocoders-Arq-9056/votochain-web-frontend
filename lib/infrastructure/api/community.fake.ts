@@ -14,13 +14,13 @@ export class FakeCommunityAdapter implements CommunityPort {
         acceptsProposals: false,
       };
     }
-    const stored = getFakeDb().communities.find(
+    const stored = (await getFakeDb()).communities.find(
       (c) => c.communityId === communityId,
     )?.standing;
     if (stored) return stored;
     // Compatibilidad: `com-01` del seed siempre existe aunque el id varíe.
     return (
-      getFakeDb().communities[0]?.standing ?? {
+      (await getFakeDb()).communities[0]?.standing ?? {
         standing: "ACTIVE",
         acceptsMembers: true,
         acceptsProposals: true,
@@ -29,7 +29,7 @@ export class FakeCommunityAdapter implements CommunityPort {
   }
 
   async list(): Promise<CommunitySummary[]> {
-    return getFakeDb().communities.map((c) => ({
+    return (await getFakeDb()).communities.map((c) => ({
       communityId: c.communityId,
       standing: c.standing.standing,
     }));

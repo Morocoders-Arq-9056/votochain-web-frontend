@@ -14,24 +14,27 @@ import {
 type OwnMembershipRequestProps = {
   communityId: string;
   ownStatus: MembershipRecord["status"] | null;
+  canSelfJoin: boolean;
   onRequest: (communityId: string) => Promise<{ ok: boolean }>;
 };
 
 /**
  * Auto-solicitud de ingreso (P17). Presentacional: la decisión vive en el
  * padre (server action `requestOwnMembership`). Miembro ACTIVE → nada;
- * con solicitud u otro estado → aviso; sin membresía → botón.
+ * admin IAM → nada (su herramienta es registrar a otros); con solicitud
+ * u otro estado → aviso; sin membresía → botón.
  */
 export function OwnMembershipRequest({
   communityId,
   ownStatus,
+  canSelfJoin,
   onRequest,
 }: OwnMembershipRequestProps) {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  if (ownStatus === "ACTIVE") return null;
+  if (ownStatus === "ACTIVE" || !canSelfJoin) return null;
 
   async function send() {
     setSending(true);

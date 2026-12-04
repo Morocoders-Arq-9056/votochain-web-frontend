@@ -9,6 +9,19 @@ describe("OwnMembershipRequest", () => {
       <OwnMembershipRequest
         communityId="com-01"
         ownStatus="ACTIVE"
+        canSelfJoin
+        onRequest={vi.fn()}
+      />,
+    );
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("admin no ve la tarjeta aunque no tenga membresía", () => {
+    const { container } = render(
+      <OwnMembershipRequest
+        communityId="com-01"
+        ownStatus={null}
+        canSelfJoin={false}
         onRequest={vi.fn()}
       />,
     );
@@ -22,6 +35,7 @@ describe("OwnMembershipRequest", () => {
       <OwnMembershipRequest
         communityId="com-01"
         ownStatus={null}
+        canSelfJoin
         onRequest={onRequest}
       />,
     );
@@ -35,6 +49,7 @@ describe("OwnMembershipRequest", () => {
       <OwnMembershipRequest
         communityId="com-01"
         ownStatus="REQUESTED"
+        canSelfJoin
         onRequest={vi.fn()}
       />,
     );

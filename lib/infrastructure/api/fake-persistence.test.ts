@@ -41,26 +41,26 @@ describe("fake file persistence", () => {
       acceptedPolicyVersion: "v1",
     });
     expect(registered.ok).toBe(true);
-    expect(first.getFakeDb().users.map((u) => u.email)).toContain(
+    expect((await first.getFakeDb()).users.map((u) => u.email)).toContain(
       "persistente@example.pe",
     );
 
     // "Reinicio": memoria vacía, mismo archivo en disco.
     vi.resetModules();
     const second = await freshDb();
-    expect(second.getFakeDb().users.map((u) => u.email)).toContain(
+    expect((await second.getFakeDb()).users.map((u) => u.email)).toContain(
       "persistente@example.pe",
     );
   });
 
   it("resetFakeDb vuelve al seed en disco", async () => {
     const first = await freshDb();
-    first.resetFakeDb();
+    await first.resetFakeDb();
     vi.resetModules();
     const second = await freshDb();
     expect(
-      second.getFakeDb().users.map((u) => u.email),
+      (await second.getFakeDb()).users.map((u) => u.email),
     ).not.toContain("persistente@example.pe");
-    expect(second.getFakeDb().users.length).toBeGreaterThan(0);
+    expect((await second.getFakeDb()).users.length).toBeGreaterThan(0);
   });
 });

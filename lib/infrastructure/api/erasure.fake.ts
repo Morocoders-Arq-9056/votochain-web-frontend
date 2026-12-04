@@ -17,7 +17,7 @@ export class FakeErasureAdapter implements ErasurePort {
     if (this.caso === "fallida") {
       return { ok: false, code: "UNAVAILABLE" };
     }
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const existing = db.erasures.find((e) => e.personId === personId);
     if (existing && existing.answer.standing !== "COMPLETED") {
       return { ok: false, code: "ALREADY_OPEN" };
@@ -30,7 +30,7 @@ export class FakeErasureAdapter implements ErasurePort {
     };
     if (existing) existing.answer = answer;
     else db.erasures.push({ personId, requestId, answer });
-    saveFakeDb();
+    await saveFakeDb();
     return { ok: true, requestId };
   }
 
@@ -38,7 +38,7 @@ export class FakeErasureAdapter implements ErasurePort {
     if (this.caso === "fallida") {
       return { ok: false, code: "UNAVAILABLE" };
     }
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const record = db.erasures.find((e) => e.requestId === requestId);
     if (record) {
       record.answer = {
@@ -46,7 +46,7 @@ export class FakeErasureAdapter implements ErasurePort {
         pending: ["biometric", "wallet"],
         confirmed: ["membership", "notifications"],
       };
-      saveFakeDb();
+      await saveFakeDb();
     }
     return { ok: true };
   }
@@ -66,7 +66,7 @@ export class FakeErasureAdapter implements ErasurePort {
       return { standing: "COMPLETED", pending: [], confirmed: [] };
     }
     return (
-      getFakeDb().erasures.find((e) => e.personId === personId)?.answer ?? {
+      (await getFakeDb()).erasures.find((e) => e.personId === personId)?.answer ?? {
         standing: "NONE",
         pending: [],
         confirmed: [],

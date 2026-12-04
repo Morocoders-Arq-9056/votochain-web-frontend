@@ -16,7 +16,7 @@ import { participationPercent, tallyPercent } from "@/lib/domain/voting/tally.vo
  */
 export class FakeTallyAdapter implements TallyPort {
   async getTally(proposalId: string): Promise<TallyResult> {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const proposal = db.proposals.find((p) => p.proposalId === proposalId);
     const base = db.tallyBases.find((b) => b.proposalId === proposalId) ?? {
       proposalId,
@@ -74,17 +74,17 @@ export class FakeTallyAdapter implements TallyPort {
     if (!command.confirmedIrreversible) {
       return { ok: true, step: "STEP_1" };
     }
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const proposal = db.proposals.find((p) => p.proposalId === command.proposalId);
     if (proposal && proposal.status === "OPEN") {
       proposal.status = "CLOSED";
-      saveFakeDb();
+      await saveFakeDb();
     }
     return { ok: true, step: "CLOSED" };
   }
 
   async closeStep(proposalId: string) {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const proposal = db.proposals.find((p) => p.proposalId === proposalId);
     if (proposal?.status === "CLOSED") return { step: "CLOSED" as const };
     return { step: "STEP_1" as const };

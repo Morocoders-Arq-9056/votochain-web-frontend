@@ -14,7 +14,7 @@ export class FakeConsentAdapter implements ConsentPort {
   constructor(private readonly _caso?: string) {}
 
   async grant(command: GrantConsent): Promise<ConsentOutcome> {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const existing = db.consents.find(
       (c) => c.personId === command.personId && c.scope === command.scope,
     );
@@ -26,7 +26,7 @@ export class FakeConsentAdapter implements ConsentPort {
     };
     if (existing) existing.state = state;
     else db.consents.push({ personId: command.personId, scope: command.scope, state });
-    saveFakeDb();
+    await saveFakeDb();
     return { ok: true };
   }
 
@@ -35,7 +35,7 @@ export class FakeConsentAdapter implements ConsentPort {
     scope: ConsentScope;
   }): Promise<ConsentState> {
     return (
-      getFakeDb().consents.find(
+      (await getFakeDb()).consents.find(
         (c) => c.personId === input.personId && c.scope === input.scope,
       )?.state ?? {
         granted: false,
@@ -50,7 +50,7 @@ export class FakeConsentAdapter implements ConsentPort {
     personId: string;
     scope: ConsentScope;
   }): Promise<ConsentOutcome> {
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const existing = db.consents.find(
       (c) => c.personId === input.personId && c.scope === input.scope,
     );
@@ -67,7 +67,7 @@ export class FakeConsentAdapter implements ConsentPort {
         state: { granted: false, policyVersion: "v1", since: null, standing: "REVOKED" },
       });
     }
-    saveFakeDb();
+    await saveFakeDb();
     return { ok: true };
   }
 }

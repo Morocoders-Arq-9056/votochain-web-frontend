@@ -46,7 +46,7 @@ export class FakeAuthorizationAdapter implements AuthorizationPort {
         authorizationState: "EXPIRED",
       };
     }
-    const db = getFakeDb();
+    const db = await getFakeDb();
     const proposal = db.proposals.find((p) => p.proposalId === input.proposalId);
     const membership = db.memberships.find(
       (m) =>
